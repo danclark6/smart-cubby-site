@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toolbox · Smart Cubby</title>
+<meta name="description" content="A coin flipper, metronome, calculator and tuner for students. Free, no ads, no sign ups, no tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a pencil-case of four tools behind tabs. Same Smart Cubby palette; each tool gets one big working surface. */
+:root {
+  --sky: #eef2f7;
+  --panel: #ffffff;
+  --ink: #232a3a;
+  --muted: #5d6679;
+  --line: #d9dfe9;
+  --feather: #9aa3b5;
+  --feather-light: #c9cfdb;
+  --teal: #1f8a83;
+  --violet: #7651a8;
+  --coral: #e0705a;
+  --brass: #c99a2e;
+  --good: #23874a;
+  --bad: #c8463a;
+  --key: #f4f6fa;
+  --key-op: #e7e1f1;
+  --on-accent: #ffffff;
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748;
+    --feather: #8b94a8; --feather-light: #4a5468;
+    --teal: #3cc0b6; --violet: #a98ad6; --coral: #ef8a75; --brass: #e2b54a; --good: #4cc27a; --bad: #f06b5e;
+    --key: #262e3e; --key-op: #2f2945; --on-accent: #10151f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748;
+  --feather: #8b94a8; --feather-light: #4a5468;
+  --teal: #3cc0b6; --violet: #a98ad6; --coral: #ef8a75; --brass: #e2b54a; --good: #4cc27a; --bad: #f06b5e;
+  --key: #262e3e; --key-op: #2f2945; --on-accent: #10151f;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.05; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 24px 64px; display: flex; flex-direction: column; gap: 20px; }
+.home-link { color: var(--muted); font-weight: 800; font-size: 14px; text-decoration: none; align-self: flex-start; }
+.home-link:hover { color: var(--ink); }
+.title { display: flex; align-items: center; gap: 12px; }
+.title svg { width: 52px; height: 52px; flex: none; }
+.title h1 { font-size: clamp(38px, 7vw, 52px); font-weight: 800; }
+
+/* tabs */
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tab { border: 2px solid var(--ink); border-radius: 14px; background: var(--panel); padding: 8px 6px; font-weight: 800; font-size: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 3px 3px 0 var(--feather-light); }
+.tab svg { width: 28px; height: 28px; }
+.tab[aria-selected="true"] { background: var(--teal); color: var(--on-accent); box-shadow: 3px 3px 0 var(--ink); }
+.panel { background: var(--panel); border: 2px solid var(--ink); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 18px; box-shadow: 6px 6px 0 var(--feather-light); min-width: 0; }
+.panel h2 { font-size: 28px; font-weight: 800; }
+.hint { margin: 0; color: var(--muted); font-size: 15px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.center { justify-content: center; text-align: center; }
+
+.btn { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 18px; font-weight: 800; background: var(--panel); box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+.btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+.btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--teal); color: var(--on-accent); }
+.btn.big { font-size: 22px; padding: 14px 32px; }
+.btn.quiet { border-color: var(--line); box-shadow: none; color: var(--muted); font-size: 15px; padding: 6px 12px; }
+.btn.quiet:hover { color: var(--ink); }
+.seg { display: inline-flex; background: var(--sky); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- coin ---------- */
+.coin-stage { perspective: 900px; display: grid; place-items: center; padding-block: 8px; }
+.coin { width: 190px; height: 190px; position: relative; transform-style: preserve-3d; border: 0; padding: 0; background: none; }
+.coin .face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--brass) 55%, #fff), var(--brass) 60%, color-mix(in srgb, var(--brass) 70%, #000)); border: 6px solid color-mix(in srgb, var(--brass) 70%, #000); color: #3b2a07; box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--brass) 45%, #fff); }
+.coin .face b { font-family: var(--f-display); font-size: 26px; letter-spacing: .08em; }
+.coin .face svg { width: 74px; height: 74px; }
+.coin .tails { transform: rotateY(180deg); }
+.coin.spin { animation: spin 1s cubic-bezier(.3,.6,.35,1) forwards; }
+@keyframes spin { from { transform: rotateY(var(--from)) translateY(0); } 45% { transform: rotateY(calc((var(--from) + var(--to)) / 2)) translateY(-40px); } to { transform: rotateY(var(--to)) translateY(0); } }
+.coin-result { font-family: var(--f-display); font-size: 30px; font-weight: 800; min-height: 1.2em; text-align: center; }
+.tally { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.tally div { background: var(--sky); border-radius: 12px; padding: 8px; text-align: center; }
+.tally b { display: block; font-family: var(--f-display); font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.streak { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 30px; }
+.streak span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--key-op); color: var(--violet); }
+.streak span.t { background: var(--key); color: var(--muted); }
+
+/* ---------- metronome ---------- */
+.bpm-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; }
+.round { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--ink); background: var(--panel); font-size: 28px; font-weight: 800; line-height: 1; box-shadow: 3px 3px 0 var(--ink); }
+.bpm { text-align: center; }
+.bpm b { font-family: var(--f-num); font-size: clamp(56px, 14vw, 84px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; display: block; }
+.bpm span { color: var(--muted); font-weight: 800; }
+.bpm i { display: block; font-style: italic; color: var(--violet); font-weight: 700; font-family: Georgia, "Times New Roman", serif; font-size: 20px; }
+input[type="range"] { width: 100%; accent-color: var(--teal); height: 28px; }
+.beats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 34px; }
+.beats span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--feather); background: var(--sky); transition: transform .06s, background .06s; }
+.beats span.accent { border-color: var(--coral); }
+.beats span.on { background: var(--teal); border-color: var(--teal); transform: scale(1.25); }
+.beats span.accent.on { background: var(--coral); border-color: var(--coral); }
+.settings { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.setting { background: var(--sky); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--ink); background: var(--panel); font-weight: 800; }
+.stepper b { font-family: var(--f-num); font-size: 22px; min-width: 2.2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 15px; }
+.check input { width: 18px; height: 18px; accent-color: var(--coral); }
+
+/* ---------- calculator ---------- */
+.calc { display: flex; flex-direction: column; gap: 12px; max-width: 480px; width: 100%; margin: 0 auto; }
+.screen { background: var(--sky); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.screen input { border: 0; background: transparent; font-family: var(--f-num); font-size: 20px; text-align: right; width: 100%; padding: 0; color: var(--muted); }
+.screen input:focus { outline: none; color: var(--ink); }
+.screen output { font-family: var(--f-num); font-weight: 700; font-size: clamp(30px, 9vw, 42px); text-align: right; line-height: 1.2; overflow-wrap: anywhere; min-height: 1.2em; font-variant-numeric: tabular-nums; }
+.screen output.preview { color: var(--muted); font-weight: 500; }
+.screen output.error { color: var(--bad); font-family: var(--f-body); font-size: 18px; font-weight: 700; }
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+.sci { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+.key { border: 1.5px solid var(--line); background: var(--key); border-radius: 12px; padding: 12px 4px; font-weight: 800; font-size: 20px; min-height: 54px; transition: transform .06s; }
+.key:active { transform: scale(.96); }
+.sci .key { font-size: 15px; min-height: 42px; padding: 8px 2px; }
+.key.op { background: var(--key-op); color: var(--violet); }
+.key.eq { background: var(--teal); color: var(--on-accent); border-color: var(--teal); }
+.key.clear { color: var(--bad); }
+.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; }
+.history button { width: 100%; border: 0; background: none; text-align: right; font-family: var(--f-num); font-size: 15px; color: var(--muted); padding: 4px 6px; border-radius: 8px; overflow-wrap: anywhere; }
+.history button:hover { background: var(--sky); color: var(--ink); }
+.history b { color: var(--ink); }
+
+/* ---------- tuner ---------- */
+.gauge { width: 100%; max-width: 420px; margin: 0 auto; display: block; }
+.gauge text { fill: var(--muted); font-size: 12px; font-family: var(--f-body); font-weight: 700; }
+.gauge .tick { stroke: var(--feather); stroke-width: 2; }
+.gauge .zone { stroke: var(--good); stroke-width: 10; fill: none; stroke-linecap: round; opacity: .35; }
+.gauge .needle { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; transition: transform .12s ease-out; transform-origin: 160px 170px; }
+.gauge .hub { fill: var(--ink); }
+.note-read { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: -8px; }
+.note-read .note { font-family: var(--f-display); font-weight: 800; font-size: clamp(64px, 18vw, 104px); line-height: 1; }
+.note-read .note sub { font-size: .35em; color: var(--muted); vertical-align: baseline; margin-left: 4px; }
+.note-read .alt { color: var(--muted); font-weight: 700; min-height: 1.4em; }
+.verdict { font-weight: 800; font-size: 20px; min-height: 1.5em; }
+.verdict.ok { color: var(--good); }
+.verdict.off { color: var(--coral); }
+.hz { font-family: var(--f-num); color: var(--muted); font-size: 15px; }
+.privacy { border-left: 4px solid var(--teal); background: color-mix(in srgb, var(--teal) 8%, var(--panel)); border-radius: 0 10px 10px 0; padding: 8px 12px; font-size: 15px; margin: 0; }
+.error { color: var(--bad); font-weight: 700; margin: 0; }
+
+@media (max-width: 520px) {
+  .tab { font-size: 13px; padding: 6px 2px; }
+  .tab svg { width: 24px; height: 24px; }
+  .panel { padding: 16px; }
+  .settings { grid-template-columns: minmax(0,1fr); }
+  .key { min-height: 50px; font-size: 19px; }
+  .sci .key { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin.spin { animation-duration: .01s; }
+  .btn, .beats span, .gauge .needle { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="home-link" href="/">&larr; Smart Cubby</a>
+  <div class="title">
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <rect x="6" y="20" width="48" height="32" rx="6" fill="var(--violet)" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M22 20 V14 Q22 10 26 10 H34 Q38 10 38 14 V20" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="6" y="30" width="48" height="5" fill="var(--ink)" opacity=".25"/>
+      <rect x="25" y="28" width="10" height="9" rx="2" fill="var(--brass)" stroke="var(--ink)" stroke-width="2"/>
+    </svg>
+    <h1>Toolbox</h1>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button class="tab" role="tab" id="tab-coin" aria-controls="coin" aria-selected="true">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="var(--brass)" stroke="currentColor" stroke-width="2"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" font-family="sans-serif">H</text></svg>
+      Coin flip
+    </button>
+    <button class="tab" role="tab" id="tab-metronome" aria-controls="metronome" aria-selected="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 28 L13 5 H19 L22 28 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 22 L22 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="12" r="2.2" fill="currentColor"/></svg>
+      Metronome
+    </button>
+    <button class="tab" role="tab" id="tab-calculator" aria-controls="calculator" aria-selected="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="4" width="18" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="7" width="12" height="5" rx="1" fill="currentColor"/><g fill="currentColor"><circle cx="12" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><circle cx="20" cy="17" r="1.5"/><circle cx="12" cy="22" r="1.5"/><circle cx="16" cy="22" r="1.5"/><circle cx="20" cy="22" r="1.5"/></g></svg>
+      Calculator
+    </button>
+    <button class="tab" role="tab" id="tab-tuner" aria-controls="tuner" aria-selected="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22 A12 12 0 0 1 27 22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 23 L20 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="23" r="2.5" fill="currentColor"/></svg>
+      Tuner
+    </button>
+  </div>
+
+  <!-- COIN -->
+  <section class="panel" id="coin" role="tabpanel" aria-labelledby="tab-coin">
+    <h2>Coin flip</h2>
+    <div class="coin-stage">
+      <button class="coin" id="coinBtn" aria-label="Flip the coin">
+        <span class="face heads">
+          <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="42" cy="38" r="20" fill="#3b2a07" opacity=".25"/><path d="M24 40 L10 44 L24 47 Z" fill="#3b2a07" opacity=".45"/><circle cx="36" cy="34" r="3.5" fill="#3b2a07"/><circle cx="48" cy="34" r="7" fill="none" stroke="#3b2a07" stroke-width="2.5"/><path d="M26 22 L58 22 L56 16 L28 16 Z M36 16 L37 4 L53 4 L54 16" fill="#3b2a07" opacity=".55"/></svg>
+          <b>HEADS</b>
+        </span>
+        <span class="face tails">
+          <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 8 C58 22 60 46 44 70 L40 74 L36 70 C20 46 22 22 40 8 Z" fill="#3b2a07" opacity=".3"/><path d="M40 12 V72 M40 28 L30 22 M40 38 L28 30 M40 48 L30 42 M40 28 L50 22 M40 38 L52 30 M40 48 L50 42" stroke="#3b2a07" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></svg>
+          <b>TAILS</b>
+        </span>
+      </button>
+    </div>
+    <div class="coin-result" id="coinResult" aria-live="polite"></div>
+    <div class="row center"><button class="btn primary big" id="flipBtn" type="button">Flip</button></div>
+    <div class="tally">
+      <div><span class="label">Heads</span><b id="hCount">0</b></div>
+      <div><span class="label">Tails</span><b id="tCount">0</b></div>
+      <div><span class="label">Flips</span><b id="fCount">0</b></div>
+    </div>
+    <div class="streak" id="streak" aria-label="Last 12 flips"></div>
+    <div class="row center"><button class="btn quiet" type="button" id="coinReset">Reset count</button></div>
+    <p class="hint" style="text-align:center">Tap the coin or press Space. Every flip is a fair 50/50.</p>
+  </section>
+
+  <!-- METRONOME -->
+  <section class="panel" id="metronome" role="tabpanel" aria-labelledby="tab-metronome" hidden>
+    <h2>Metronome</h2>
+    <div class="bpm-row">
+      <button class="round" type="button" id="bpmDown" aria-label="Slower">−</button>
+      <div class="bpm"><b id="bpmNum">100</b><span>beats per minute</span><i id="tempoName">Moderato</i></div>
+      <button class="round" type="button" id="bpmUp" aria-label="Faster">+</button>
+    </div>
+    <input type="range" id="bpmSlider" min="30" max="240" value="100" aria-label="Tempo in beats per minute">
+    <div class="beats" id="beatDots" aria-hidden="true"></div>
+    <div class="row center">
+      <button class="btn primary big" type="button" id="metroBtn">Start</button>
+      <button class="btn" type="button" id="tapBtn">Tap tempo</button>
+    </div>
+    <div class="settings">
+      <div class="setting">
+        <span class="label">Beats per measure</span>
+        <div class="stepper"><button type="button" id="beatsDown" aria-label="Fewer beats">−</button><b id="beatsNum">4</b><button type="button" id="beatsUp" aria-label="More beats">+</button></div>
+      </div>
+      <div class="setting">
+        <span class="label">Sound</span>
+        <label class="check"><input type="checkbox" id="accentOn" checked> Accent the first beat</label>
+      </div>
+    </div>
+    <p class="hint">Space starts and stops. Tap tempo: tap the button along with the music a few times.</p>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="panel" id="calculator" role="tabpanel" aria-labelledby="tab-calculator" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2>Calculator</h2>
+      <div class="row">
+        <div class="seg" id="calcMode" role="group" aria-label="Calculator type">
+          <button type="button" data-mode="basic" aria-pressed="true">Basic</button>
+          <button type="button" data-mode="sci" aria-pressed="false">Scientific</button>
+        </div>
+      </div>
+    </div>
+    <div class="calc">
+      <div class="screen">
+        <input type="text" id="expr" inputmode="none" autocomplete="off" spellcheck="false" aria-label="Expression">
+        <output id="result" aria-live="polite">0</output>
+      </div>
+      <div class="row" id="angleRow" hidden style="justify-content:flex-end">
+        <div class="seg" id="angle" role="group" aria-label="Angle units">
+          <button type="button" data-deg="1" aria-pressed="true">Degrees</button>
+          <button type="button" data-deg="0" aria-pressed="false">Radians</button>
+        </div>
+      </div>
+      <div class="sci" id="sciKeys" hidden>
+        <button class="key" data-k="sin(">sin</button><button class="key" data-k="cos(">cos</button><button class="key" data-k="tan(">tan</button><button class="key" data-k="(">(</button><button class="key" data-k=")">)</button>
+        <button class="key" data-k="asin(">sin⁻¹</button><button class="key" data-k="acos(">cos⁻¹</button><button class="key" data-k="atan(">tan⁻¹</button><button class="key" data-k="^">xʸ</button><button class="key" data-k="^2">x²</button>
+        <button class="key" data-k="ln(">ln</button><button class="key" data-k="log(">log</button><button class="key" data-k="√(">√</button><button class="key" data-k="!">n!</button><button class="key" data-k="1/">1/x</button>
+        <button class="key" data-k="π">π</button><button class="key" data-k="e">e</button><button class="key" data-k="abs(">|x|</button><button class="key" data-k="∛(">∛</button><button class="key" data-k="Ans">Ans</button>
+      </div>
+      <div class="keys">
+        <button class="key clear" data-k="AC">AC</button><button class="key" data-k="DEL" aria-label="Delete">⌫</button><button class="key op" data-k="%">%</button><button class="key op" data-k="÷">÷</button>
+        <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button><button class="key op" data-k="×">×</button>
+        <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button><button class="key op" data-k="−">−</button>
+        <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button><button class="key op" data-k="+">+</button>
+        <button class="key" data-k="NEG" aria-label="Change sign">±</button><button class="key" data-k="0">0</button><button class="key" data-k=".">.</button><button class="key eq" data-k="=">=</button>
+      </div>
+      <div id="historyBox" hidden>
+        <div class="row" style="justify-content:space-between"><span class="label">History</span><button class="btn quiet" type="button" id="clearHist">Clear</button></div>
+        <ul class="history" id="history"></ul>
+      </div>
+    </div>
+    <p class="hint">You can type on a keyboard too: Enter for =, Esc to clear. Tap an old answer in History to use it again.</p>
+  </section>
+
+  <!-- TUNER -->
+  <section class="panel" id="tuner" role="tabpanel" aria-labelledby="tab-tuner" hidden>
+    <h2>Tuner</h2>
+    <svg class="gauge" viewBox="0 0 320 190" aria-hidden="true">
+      <path class="zone" d="M 152.2 32.2 A 138 138 0 0 1 167.8 32.2"/>
+      <g id="ticks"></g>
+      <line class="needle" id="needle" x1="160" y1="170" x2="160" y2="44"/>
+      <circle class="hub" cx="160" cy="170" r="8"/>
+      <text x="22" y="186">Flat</text><text x="298" y="186" text-anchor="end">Sharp</text>
+    </svg>
+    <div class="note-read">
+      <div class="note" id="noteName">–</div>
+      <div class="alt" id="noteAlt"></div>
+      <div class="verdict" id="verdict" aria-live="polite">Press Start, then play one note.</div>
+      <div class="hz" id="hz">&nbsp;</div>
+    </div>
+    <div class="row center"><button class="btn primary big" type="button" id="tunerBtn">Start tuner</button></div>
+    <p class="error" id="tunerErr" role="alert" hidden></p>
+    <div class="settings">
+      <div class="setting">
+        <span class="label">Tune to A =</span>
+        <div class="stepper"><button type="button" id="a4Down" aria-label="Lower reference">−</button><b id="a4Num">440</b><span class="hint">Hz</span><button type="button" id="a4Up" aria-label="Higher reference">+</button></div>
+      </div>
+      <div class="setting">
+        <span class="label">Tip</span>
+        <span class="hint">Play one string or note at a time, close to the device. Most bands and orchestras use 440.</span>
+      </div>
+    </div>
+    <p class="privacy">The tuner listens through your microphone only while it's on. The sound is checked right here on your device and is never recorded, sent or saved.</p>
+  </section>
+</main>
+
+<script>
+/* Anonymous usage counts: what was used, never who. No cookies, no IDs. */
+window.scHit = function (d) {
+  try { if (localStorage.getItem("smartcubby.nocount") === "1") return; } catch (e) {}
+  try {
+    var b = JSON.stringify(d);
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([b], { type: "application/json" }))) return;
+    fetch("/api/hit", { method: "POST", body: b, keepalive: true, headers: { "content-type": "application/json" } }).catch(function () {});
+  } catch (e) {}
+};
+scHit({ e: "view", p: "toolbox" });
+</script>
+<script src="/toolbox/calc-logic.js"></script>
+<script src="/toolbox/tuner-logic.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const TOOLS = ["coin", "metronome", "calculator", "tuner"];
+  const used = new Set();
+  const markUsed = (tool) => { if (!used.has(tool)) { used.add(tool); scHit({ e: "tb_use", tool }); } };
+  let current = "coin";
+
+  // ---------- tabs ----------
+  function show(tool, focusTab) {
+    if (!TOOLS.includes(tool)) tool = "coin";
+    if (current === "metronome" && tool !== "metronome") stopMetronome();
+    if (current === "tuner" && tool !== "tuner") stopTuner();
+    current = tool;
+    TOOLS.forEach((t) => {
+      $(t).hidden = t !== tool;
+      $("tab-" + t).setAttribute("aria-selected", String(t === tool));
+      $("tab-" + t).tabIndex = t === tool ? 0 : -1;
+    });
+    if (focusTab) $("tab-" + tool).focus();
+    try { history.replaceState(null, "", "#" + tool); } catch (e) {}
+  }
+  TOOLS.forEach((t, i) => {
+    const tab = $("tab-" + t);
+    tab.addEventListener("click", () => show(t));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        show(TOOLS[(i + (e.key === "ArrowRight" ? 1 : TOOLS.length - 1)) % TOOLS.length], true);
+      }
+    });
+  });
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+  // Space for the coin and metronome, unless typing in a box
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== " " || e.target.closest("input, select, textarea, button")) return;
+    if (current === "coin") { e.preventDefault(); flip(); }
+    else if (current === "metronome") { e.preventDefault(); toggleMetronome(); }
+  });
+
+  // ---------- coin ----------
+  let heads = 0, tails = 0, flipping = false, angle = 0;
+  const lastFlips = [];
+  function fair() { const b = new Uint8Array(1); crypto.getRandomValues(b); return (b[0] & 1) === 0; }
+  function flip() {
+    if (flipping) return;
+    flipping = true; markUsed("coin");
+    const isHeads = fair();
+    const from = angle;
+    // spin 4 to 6 full turns, landing on the right face
+    angle = Math.ceil((angle + 1440) / 360) * 360 + (isHeads ? 0 : 180) + (Math.random() < .5 ? 360 : 0);
+    const coin = $("coinBtn");
+    coin.style.setProperty("--from", from + "deg"); coin.style.setProperty("--to", angle + "deg");
+    coin.classList.remove("spin"); void coin.offsetWidth; coin.classList.add("spin");
+    $("coinResult").textContent = "";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => {
+      coin.style.transform = `rotateY(${angle}deg)`; coin.classList.remove("spin");
+      isHeads ? heads++ : tails++;
+      lastFlips.unshift(isHeads ? "H" : "T"); lastFlips.length = Math.min(lastFlips.length, 12);
+      $("coinResult").textContent = isHeads ? "Heads!" : "Tails!";
+      renderTally(); flipping = false;
+    }, reduced ? 30 : 1000);
+  }
+  function renderTally() {
+    $("hCount").textContent = heads; $("tCount").textContent = tails; $("fCount").textContent = heads + tails;
+    const s = $("streak"); s.textContent = "";
+    lastFlips.forEach((f) => { const el = document.createElement("span"); el.textContent = f; if (f === "T") el.className = "t"; s.append(el); });
+  }
+  $("coinBtn").onclick = flip; $("flipBtn").onclick = flip;
+  $("coinReset").onclick = () => { heads = tails = 0; lastFlips.length = 0; $("coinResult").textContent = ""; renderTally(); };
+
+  // ---------- metronome ----------
+  let bpm = 100, beatsPerBar = 4, running = false, ctx = null, nextTime = 0, beatIndex = 0, timer = null, raf = 0, wakeLock = null;
+  const scheduled = [];
+  const TEMPOS = [[40, "Grave"], [60, "Largo"], [66, "Larghetto"], [76, "Adagio"], [108, "Andante"], [120, "Moderato"], [156, "Allegro"], [176, "Vivace"], [200, "Presto"], [999, "Prestissimo"]];
+  function tempoName(b) { return TEMPOS.find(([max]) => b < max)[1]; }
+  function setBpm(v) {
+    bpm = Math.max(30, Math.min(240, Math.round(v)));
+    $("bpmNum").textContent = bpm; $("bpmSlider").value = bpm; $("tempoName").textContent = tempoName(bpm);
+  }
+  function renderDots() {
+    const d = $("beatDots"); d.textContent = "";
+    for (let i = 0; i < beatsPerBar; i++) { const s = document.createElement("span"); if (i === 0 && $("accentOn").checked && beatsPerBar > 1) s.className = "accent"; d.append(s); }
+  }
+  function click(time, accent) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = accent ? 1600 : 1000;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(accent ? 0.9 : 0.55, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(time); osc.stop(time + 0.07);
+  }
+  function schedule() {
+    // Look a little ahead and book clicks on the audio clock, so the beat stays steady.
+    while (nextTime < ctx.currentTime + 0.12) {
+      const accent = beatIndex === 0 && $("accentOn").checked && beatsPerBar > 1;
+      click(nextTime, accent);
+      scheduled.push({ time: nextTime, beat: beatIndex });
+      nextTime += 60 / bpm;
+      beatIndex = (beatIndex + 1) % beatsPerBar;
+    }
+  }
+  function drawBeat() {
+    const now = ctx.currentTime;
+    let latest = null;
+    while (scheduled.length && scheduled[0].time <= now) latest = scheduled.shift();
+    if (latest) {
+      [...$("beatDots").children].forEach((s, i) => s.classList.toggle("on", i === latest.beat));
+    }
+    raf = requestAnimationFrame(drawBeat);
+  }
+  async function startMetronome() {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") await ctx.resume();
+    running = true; beatIndex = 0; scheduled.length = 0; nextTime = ctx.currentTime + 0.06;
+    schedule(); timer = setInterval(schedule, 25); raf = requestAnimationFrame(drawBeat);
+    $("metroBtn").textContent = "Stop"; markUsed("metronome");
+    try { wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+  function stopMetronome() {
+    if (!running) return;
+    running = false; clearInterval(timer); cancelAnimationFrame(raf);
+    [...$("beatDots").children].forEach((s) => s.classList.remove("on"));
+    $("metroBtn").textContent = "Start";
+    try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null;
+  }
+  function toggleMetronome() { running ? stopMetronome() : startMetronome(); }
+  $("metroBtn").onclick = toggleMetronome;
+  $("bpmSlider").oninput = (e) => setBpm(+e.target.value);
+  $("bpmDown").onclick = () => setBpm(bpm - 1);
+  $("bpmUp").onclick = () => setBpm(bpm + 1);
+  $("beatsDown").onclick = () => { beatsPerBar = Math.max(1, beatsPerBar - 1); $("beatsNum").textContent = beatsPerBar; beatIndex = 0; renderDots(); };
+  $("beatsUp").onclick = () => { beatsPerBar = Math.min(12, beatsPerBar + 1); $("beatsNum").textContent = beatsPerBar; beatIndex = 0; renderDots(); };
+  $("accentOn").onchange = renderDots;
+  const taps = [];
+  $("tapBtn").onclick = () => {
+    const now = performance.now();
+    if (taps.length && now - taps[taps.length - 1] > 2000) taps.length = 0; // a pause starts over
+    taps.push(now); if (taps.length > 6) taps.shift();
+    if (taps.length >= 2) {
+      const gaps = taps.slice(1).map((t, i) => t - taps[i]);
+      setBpm(60000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length));
+    }
+    markUsed("metronome");
+  };
+  setBpm(100); renderDots();
+
+  // ---------- calculator ----------
+  const { evaluate, format } = window.ToolboxCalc;
+  let degrees = true, lastAns = 0, justEvaluated = false;
+  const hist = [];
+  const expr = $("expr"), out = $("result");
+  function setOut(text, cls) { out.textContent = text; out.className = cls || ""; }
+  function preview() {
+    const s = expr.value.trim();
+    if (!s) { setOut("0", "preview"); return; }
+    try { setOut(format(evaluate(s, { degrees, ans: lastAns })), "preview"); } catch (e) { setOut("", "preview"); }
+  }
+  function insert(text) {
+    const startsFresh = justEvaluated && /^[\d.(πeA√∛sincotaglb]/.test(text);
+    if (justEvaluated && !startsFresh) expr.value = format(lastAns); // keep going from the answer: "= then + 3"
+    if (startsFresh) expr.value = "";
+    justEvaluated = false;
+    const pos = expr.selectionStart ?? expr.value.length, end = expr.selectionEnd ?? pos;
+    expr.value = expr.value.slice(0, pos) + text + expr.value.slice(end);
+    const caret = pos + text.length;
+    expr.setSelectionRange && expr.setSelectionRange(caret, caret);
+    preview();
+  }
+  function equals() {
+    const s = expr.value.trim();
+    if (!s) return;
+    try {
+      const v = evaluate(s, { degrees, ans: lastAns });
+      lastAns = v; justEvaluated = true;
+      setOut(format(v));
+      hist.unshift({ s, v }); hist.length = Math.min(hist.length, 12);
+      renderHistory(); markUsed("calculator");
+    } catch (e) {
+      setOut(e.message || "That doesn't work.", "error");
+    }
+  }
+  function negateLast() {
+    justEvaluated && (expr.value = format(lastAns), justEvaluated = false);
+    const v = expr.value;
+    const m = /(\(?-?)(\d*\.?\d+(?:e[+-]?\d+)?)$/i.exec(v);
+    if (!m) { insert("−"); return; }
+    const start = m.index, num = m[2];
+    const before = v.slice(0, start);
+    const wasNeg = /\(-$/.test(m[1]) || m[1] === "-" && (start === 0 || /[(+\-*/×÷^]$/.test(before));
+    expr.value = before + (wasNeg ? num : "(-" + num);
+    preview();
+  }
+  function renderHistory() {
+    $("historyBox").hidden = !hist.length;
+    const ul = $("history"); ul.textContent = "";
+    hist.forEach((h) => {
+      const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button";
+      b.append(h.s + " = "); const strong = document.createElement("b"); strong.textContent = format(h.v); b.append(strong);
+      b.onclick = () => { insert(format(h.v)); expr.focus(); };
+      li.append(b); ul.append(li);
+    });
+  }
+  document.querySelectorAll("#calculator .key").forEach((k) => {
+    k.addEventListener("click", () => {
+      const key = k.dataset.k;
+      if (key === "AC") { expr.value = ""; justEvaluated = false; setOut("0"); }
+      else if (key === "DEL") { if (justEvaluated) { justEvaluated = false; } const p = expr.selectionStart ?? expr.value.length; if (p > 0) { expr.value = expr.value.slice(0, p - 1) + expr.value.slice(p); expr.setSelectionRange(p - 1, p - 1); } preview(); }
+      else if (key === "=") equals();
+      else if (key === "NEG") negateLast();
+      else if (key === "1/") { if (justEvaluated) { expr.value = "1/(" + format(lastAns) + ")"; justEvaluated = false; preview(); } else insert("1/"); }
+      else insert(key);
+    });
+  });
+  expr.addEventListener("input", () => { justEvaluated = false; preview(); });
+  expr.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === "=") { e.preventDefault(); equals(); }
+    else if (e.key === "Escape") { expr.value = ""; setOut("0"); }
+    else if (justEvaluated && e.key.length === 1) {
+      e.preventDefault();
+      insert(e.key === "*" ? "×" : e.key === "/" ? "÷" : e.key === "-" ? "−" : e.key);
+    }
+  });
+  // Physical keyboard works even when the box isn't focused
+  document.addEventListener("keydown", (e) => {
+    if (current !== "calculator" || e.target === expr || e.target.closest("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[0-9.+\-*/^()%!]$/.test(e.key) || e.key === "Enter" || e.key === "Backspace" || e.key === "Escape") {
+      e.preventDefault(); expr.focus();
+      if (e.key === "Enter") equals();
+      else if (e.key === "Backspace") document.querySelector('[data-k="DEL"]').click();
+      else if (e.key === "Escape") document.querySelector('[data-k="AC"]').click();
+      else insert(e.key === "*" ? "×" : e.key === "/" ? "÷" : e.key === "-" ? "−" : e.key);
+    }
+  });
+  // On phones, don't pop up the on-screen keyboard; the calculator keys are the keyboard.
+  if (matchMedia("(pointer: coarse)").matches) expr.readOnly = true; else expr.removeAttribute("inputmode");
+  $("calcMode").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const sci = b.dataset.mode === "sci";
+    [...$("calcMode").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("sciKeys").hidden = !sci; $("angleRow").hidden = !sci;
+  });
+  $("angle").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    degrees = b.dataset.deg === "1";
+    [...$("angle").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    preview();
+  });
+  $("clearHist").onclick = () => { hist.length = 0; renderHistory(); };
+
+  // ---------- tuner ----------
+  const { detectPitch, noteFor } = window.ToolboxTuner;
+  let a4 = 440, stream = null, tctx = null, analyser = null, tRaf = 0, buf = null, recent = [], lastHeard = 0;
+  (function drawTicks() {
+    const g = $("ticks"); let s = "";
+    for (let c = -50; c <= 50; c += 10) {
+      const a = c / 50 * 60 * Math.PI / 180, r1 = 138, r2 = c % 50 === 0 ? 118 : 126;
+      const x1 = 160 + r1 * Math.sin(a), y1 = 170 - r1 * Math.cos(a), x2 = 160 + r2 * Math.sin(a), y2 = 170 - r2 * Math.cos(a);
+      s += `<line class="tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+      if (c % 25 === 0 || c === 0) s += `<text x="${(160 + 106 * Math.sin(a)).toFixed(1)}" y="${(174 - 106 * Math.cos(a)).toFixed(1)}" text-anchor="middle">${c > 0 ? "+" + c : c}</text>`;
+    }
+    g.innerHTML = s;
+  })();
+  function setNeedle(cents) { $("needle").style.transform = `rotate(${Math.max(-50, Math.min(50, cents)) / 50 * 60}deg)`; }
+  function setA4(v) { a4 = Math.max(415, Math.min(466, v)); $("a4Num").textContent = a4; }
+  $("a4Down").onclick = () => setA4(a4 - 1); $("a4Up").onclick = () => setA4(a4 + 1);
+
+  function listen() {
+    analyser.getFloatTimeDomainData(buf);
+    const f = detectPitch(buf, tctx.sampleRate);
+    const now = performance.now();
+    if (f) {
+      recent.push(f); if (recent.length > 5) recent.shift();
+      const sorted = [...recent].sort((x, y) => x - y), mid = sorted[Math.floor(sorted.length / 2)]; // median steadies the reading
+      const n = noteFor(mid, a4);
+      lastHeard = now;
+      $("noteName").innerHTML = ""; $("noteName").append(n.name); const sub = document.createElement("sub"); sub.textContent = n.octave; $("noteName").append(sub);
+      $("noteAlt").textContent = n.altName ? "also called " + n.altName : "";
+      $("hz").textContent = mid.toFixed(1) + " Hz · " + (n.cents > 0 ? "+" : "") + n.cents + " cents";
+      setNeedle(n.cents);
+      const v = $("verdict");
+      if (Math.abs(n.cents) <= 5) { v.textContent = "In tune ✓"; v.className = "verdict ok"; }
+      else if (n.cents < 0) { v.textContent = "Flat: tune up"; v.className = "verdict off"; }
+      else { v.textContent = "Sharp: tune down"; v.className = "verdict off"; }
+    } else if (now - lastHeard > 1500) {
+      recent = [];
+      $("verdict").textContent = "Listening… play one note."; $("verdict").className = "verdict";
+      $("hz").innerHTML = "&nbsp;";
+      setNeedle(0);
+    }
+    tRaf = requestAnimationFrame(listen);
+  }
+  async function startTuner() {
+    $("tunerErr").hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $("tunerErr").textContent = "This browser can't use a microphone. Try Chrome, Safari or Firefox.";
+      $("tunerErr").hidden = false; return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      $("tunerErr").textContent = e && e.name === "NotFoundError"
+        ? "No microphone was found on this device."
+        : "The microphone is blocked. Allow it for this site in your browser's settings, then press Start again. Some school devices don't allow the microphone.";
+      $("tunerErr").hidden = false; return;
+    }
+    tctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = tctx.createMediaStreamSource(stream);
+    analyser = tctx.createAnalyser(); analyser.fftSize = 4096;
+    src.connect(analyser);
+    buf = new Float32Array(analyser.fftSize);
+    recent = []; lastHeard = 0;
+    $("tunerBtn").textContent = "Stop tuner";
+    $("verdict").textContent = "Listening… play one note."; $("verdict").className = "verdict";
+    markUsed("tuner");
+    listen();
+  }
+  function stopTuner() {
+    cancelAnimationFrame(tRaf);
+    if (stream) stream.getTracks().forEach((t) => t.stop()); // turns the microphone off
+    if (tctx) tctx.close();
+    stream = tctx = analyser = null;
+    $("tunerBtn").textContent = "Start tuner";
+    $("verdict").textContent = "Press Start, then play one note."; $("verdict").className = "verdict";
+    $("noteName").textContent = "–"; $("noteAlt").textContent = ""; $("hz").innerHTML = "&nbsp;"; setNeedle(0);
+  }
+  $("tunerBtn").onclick = () => (stream ? stopTuner() : startTuner());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopTuner(); });
+
+  show(location.hash.slice(1) || "coin");
+})();
+</script>
+</body>
+</html>

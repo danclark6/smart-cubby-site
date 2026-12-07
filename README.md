@@ -5,6 +5,7 @@ The code behind [smart-cubby.com](https://smart-cubby.com): free games and study
 - **Map Spotter**: click places on the map, with three tries each. Every continent, all 50 US states, and Manhattan neighborhoods and landmarks.
 - **Flashcards**: make a set (or paste a list or a Quizlet export), quiz yourself, and share it with classmates using a short code.
 - **Name Hat**: draw names for a secret gift swap. Everyone gets a private link that shows only whose name they got.
+- **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific) and a chromatic tuner.
 
 ## Want to help?
 
@@ -54,6 +55,9 @@ public/                      the website, served as-is
     maps/                    one file per map (usa.json, manhattan.json...), loaded when a map is picked
   flashcards/                Flashcards: make, share and study card sets
   name-hat/                  Name Hat: draw names for a gift swap and send private links
+  toolbox/                   Toolbox: coin flip, metronome, calculator, tuner (one page, four tabs; #coin, #metronome, #calculator, #tuner)
+    calc-logic.js            calculator math: reads and works out an expression, without eval
+    tuner-logic.js           tuner math: finds a sound's pitch and its note and cents
     name-hat-logic.js        the rules: cleaning the name list, the draw, packing results into links
   schools/                   hidden sales pages, PDF overview, cabinet photos
     smart-cubby-demo/        faculty portal demo
@@ -65,7 +69,7 @@ netlify/
   functions/stats.mjs        records anonymous usage counts and builds the stats report
   lib/sets-core.mjs          the rules for sets: codes, size limits, edit-code checks
   lib/stats-core.mjs         what gets counted and how the report adds it up
-tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat)
+tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox)
 .github/workflows/test.yml   runs `npm test` on every pull request and change to main
 netlify.toml                 tells Netlify to publish public/ and where the server program is
 package.json                 the one add-on the server program needs (@netlify/blobs), and `npm test`
@@ -108,12 +112,20 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 - The organizer's hat (names and links) is kept in their own browser for up to 60 days so they can finish sending links, with a button to clear it.
 - Drawing again makes new links. Old links still open but show the old draw, so the page warns to only redraw before anyone has looked.
 
+## How the Toolbox works
+
+- Everything runs in the student's browser. There's no server code.
+- **Tuner:** the microphone is on only while the tuner is running, and turns off when the student presses Stop, switches tools or leaves the page. The sound is analyzed on the device and never recorded, sent or saved.
+- **Metronome:** clicks are booked on the browser's audio clock a moment ahead, so the beat stays steady even if the page is busy.
+- **Calculator:** answers are rounded to 12 significant digits, so 0.1 + 0.2 shows 0.3. Errors (like dividing by zero) are shown in words, never as a wrong number.
+- **Coin flip:** uses the browser's secure random numbers, so every flip is a fair 50/50.
+
 ## Usage stats
 
-`smart-cubby.com/stats/` shows visits per day and per page, flashcard sets made, opened and studied (with % right), Map Spotter games per map with average scores, and Name Hat draws and links opened. Pick 7 days, 30 days, 90 days or a year.
+`smart-cubby.com/stats/` shows visits per day and per page, flashcard sets made, opened and studied (with % right), Map Spotter games per map with average scores, Name Hat draws and links opened, and which Toolbox tools get used. Pick 7 days, 30 days, 90 days or a year.
 
 - **Password:** set in Netlify under **Project configuration → Environment variables**, as `STATS_PASSWORD`. To change it, edit the value there and redeploy (Deploys → Trigger deploy).
-- **What's counted:** only *what* was used: page opened, set made/opened/studied, map game started/finished and its score, Name Hat drawn (with how many people) and a link opened. No names, emails, IP addresses, cookies or device IDs. So the report shows how much the site is used, not how many different people use it.
+- **What's counted:** only *what* was used: page opened, set made/opened/studied, map game started/finished and its score, Name Hat drawn (with how many people) and a link opened, and a Toolbox tool used (counted once per visit). No names, emails, IP addresses, cookies or device IDs. So the report shows how much the site is used, not how many different people use it.
 - **Your own visits:** at the bottom of the stats page, tick "Don't count my own visits on this browser."
 - **New games:** to count a new page, add the same small `scHit` script that's at the bottom of `public/index.html`, and add the page name to `PAGES` in `netlify/lib/stats-core.mjs` and in `public/stats/index.html`.
 - Each count is one tiny entry in the `stats-events` store. To start the counts over, delete that store's entries in Netlify's Blobs page.
