@@ -292,7 +292,7 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
       "No Map Spotter games yet.");
 
     const tb = d.toolbox || {};
-    const tbRows = [["coin", "Coin flip"], ["metronome", "Metronome"], ["calculator", "Calculator"], ["tuner", "Tuner"]].map(([k, label]) => [label, n(tb[k] || 0)]);
+    const tbRows = [["coin", "Coin flip"], ["metronome", "Metronome"], ["calculator", "Calculator"], ["tuner", "Tuner"], ["dictionary", "Dictionary"]].map(([k, label]) => [label, n(tb[k] || 0)]);
     table($("toolTable"), [["Tool"], ["Used", 1]], tbRows.some((r) => r[1] !== "0") ? tbRows : [], "No tools used yet.");
     const nh = d.nameHat || { draws: 0, people: 0, reveals: 0 };
     table($("hatTable"), [["Hats drawn", 1], ["People in them", 1], ["Average size", 1], ["Links opened", 1]],

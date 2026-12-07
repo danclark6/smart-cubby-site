@@ -5,7 +5,7 @@ The code behind [smart-cubby.com](https://smart-cubby.com): free games and study
 - **Map Spotter**: click places on the map, with three tries each. Every continent, all 50 US states, and Manhattan neighborhoods and landmarks.
 - **Flashcards**: make a set (or paste a list or a Quizlet export), quiz yourself, and share it with classmates using a short code.
 - **Name Hat**: draw names for a secret gift swap. Everyone gets a private link that shows only whose name they got.
-- **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific) and a chromatic tuner.
+- **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific), a chromatic tuner, and an English dictionary with synonyms.
 
 ## Want to help?
 
@@ -55,9 +55,12 @@ public/                      the website, served as-is
     maps/                    one file per map (usa.json, manhattan.json...), loaded when a map is picked
   flashcards/                Flashcards: make, share and study card sets
   name-hat/                  Name Hat: draw names for a gift swap and send private links
-  toolbox/                   Toolbox: coin flip, metronome, calculator, tuner (one page, four tabs; #coin, #metronome, #calculator, #tuner)
+  toolbox/                   Toolbox: coin flip, metronome, calculator, tuner, dictionary (one page, five tabs; #coin ... #dictionary)
     calc-logic.js            calculator math: reads and works out an expression, without eval
     tuner-logic.js           tuner math: finds a sound's pitch and its note and cents
+    dict-logic.js            dictionary lookups: base forms (geese -> goose), suggestions, misspellings
+    dict/                    the dictionary itself: about 67 files built from WordNet (don't edit by hand)
+scripts/build-dictionary.mjs rebuilds toolbox/dict from WordNet, including the word filter
     name-hat-logic.js        the rules: cleaning the name list, the draw, packing results into links
   schools/                   hidden sales pages, PDF overview, cabinet photos
     smart-cubby-demo/        faculty portal demo
@@ -69,7 +72,7 @@ netlify/
   functions/stats.mjs        records anonymous usage counts and builds the stats report
   lib/sets-core.mjs          the rules for sets: codes, size limits, edit-code checks
   lib/stats-core.mjs         what gets counted and how the report adds it up
-tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox)
+tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox, dictionary)
 .github/workflows/test.yml   runs `npm test` on every pull request and change to main
 netlify.toml                 tells Netlify to publish public/ and where the server program is
 package.json                 the one add-on the server program needs (@netlify/blobs), and `npm test`
@@ -119,6 +122,9 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 - **Metronome:** clicks are booked on the browser's audio clock a moment ahead, so the beat stays steady even if the page is busy.
 - **Calculator:** answers are rounded to 12 significant digits, so 0.1 + 0.2 shows 0.3. Errors (like dividing by zero) are shown in words, never as a wrong number.
 - **Coin flip:** uses the browser's secure random numbers, so every flip is a fair 50/50.
+- **Dictionary:** about 145,000 words from WordNet 3.1 (Princeton University), stored on this site in `public/toolbox/dict/`, so lookups never go to another company. A lookup downloads one small file (about 100 KB). "Say it" only uses voices built into the device, so the word isn't sent anywhere either. "+ Flashcard" collects words in the student's own browser; "Make flashcards" opens a new Flashcards set with them.
+- **Dictionary filter (middle school):** rude and adult words and meanings are removed when the dictionary is built: WordNet's own labels (obscenity, ethnic slur, disparagement, slang), definitions about sex or private body parts, and the open-source LDNOOBW list of offensive words. A few words on that list have innocent meanings, which are kept (ass = donkey, cock = rooster, tit = bird). Sexual orientation and gender identity words are kept for everyone, with neutral definitions. The build refuses to finish if a listed word gets through. To change the filter, edit the top of `scripts/build-dictionary.mjs` and follow the steps written there.
+- **Credits:** WordNet 3.1 © 2011 Princeton University (license in `public/toolbox/dict/WORDNET-LICENSE.txt`). Word filter list: LDNOOBW, CC BY 4.0.
 
 ## Usage stats
 

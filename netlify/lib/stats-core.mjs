@@ -12,7 +12,7 @@ export const EVENTS_STORE = "stats-events";
 const TZ = "America/New_York";
 
 const PAGES = new Set(["home", "flashcards", "map-spotter", "name-hat", "toolbox"]);
-const TOOLS = new Set(["coin", "metronome", "calculator", "tuner"]);
+const TOOLS = new Set(["coin", "metronome", "calculator", "tuner", "dictionary"]);
 const CODE_RE = /^[23456789BCDFGHJKMNPQRSTVWXYZ]{3}-[23456789BCDFGHJKMNPQRSTVWXYZ]{3}$/;
 const REGION_RE = /^[a-z0-9-]{1,32}$/;
 
@@ -94,7 +94,7 @@ export async function buildReport(eventStore, setStore, days, now = new Date()) 
 
   const daily = Object.fromEntries(dates.map((d) => [d, { date: d, home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, created: 0, rounds: 0, games: 0 }]));
   const views = { home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0 };
-  const toolbox = { coin: 0, metronome: 0, calculator: 0, tuner: 0 };
+  const toolbox = { coin: 0, metronome: 0, calculator: 0, tuner: 0, dictionary: 0 };
   const nameHat = { draws: 0, people: 0, reveals: 0 };
   const fc = { created: 0, opened: 0, edited: 0, deleted: 0, rounds: 0, cardsStudied: 0, right: 0 };
   const sets = {};

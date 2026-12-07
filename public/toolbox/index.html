@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Toolbox · Smart Cubby</title>
-<meta name="description" content="A coin flipper, metronome, calculator and tuner for students. Free, no ads, no sign ups, no tracking.">
+<meta name="description" content="A coin flipper, metronome, calculator, tuner and dictionary for students. Free, no ads, no sign ups, no tracking.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -67,7 +67,7 @@ button { cursor: pointer; }
 .title h1 { font-size: clamp(38px, 7vw, 52px); font-weight: 800; }
 
 /* tabs */
-.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .tab { border: 2px solid var(--ink); border-radius: 14px; background: var(--panel); padding: 8px 6px; font-weight: 800; font-size: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 3px 3px 0 var(--feather-light); }
 .tab svg { width: 28px; height: 28px; }
 .tab[aria-selected="true"] { background: var(--teal); color: var(--on-accent); box-shadow: 3px 3px 0 var(--ink); }
@@ -167,8 +167,44 @@ input[type="range"] { width: 100%; accent-color: var(--teal); height: 28px; }
 .privacy { border-left: 4px solid var(--teal); background: color-mix(in srgb, var(--teal) 8%, var(--panel)); border-radius: 0 10px 10px 0; padding: 8px 12px; font-size: 15px; margin: 0; }
 .error { color: var(--bad); font-weight: 700; margin: 0; }
 
+
+/* ---------- dictionary ---------- */
+.search { position: relative; display: flex; gap: 8px; }
+.search input { flex: 1; min-width: 0; font-size: 20px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--sky); }
+.search input:focus { outline: none; border-color: var(--teal); }
+.suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 5; list-style: none; margin: 0; padding: 4px; background: var(--panel); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--feather-light); }
+.suggest li { padding: 7px 10px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--key-op); color: var(--violet); }
+.entry { display: flex; flex-direction: column; gap: 14px; }
+.entry-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.entry-head h3 { font-size: clamp(34px, 7vw, 48px); font-weight: 800; overflow-wrap: anywhere; }
+.say { border: 1.5px solid var(--line); background: var(--sky); border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 14px; }
+.note { margin: 0; color: var(--muted); font-size: 15px; }
+.linkish { border: 0; background: none; padding: 0; color: var(--teal); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+.pos { display: flex; flex-direction: column; gap: 8px; }
+.pos h4 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; color: var(--violet); font-size: 19px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.senses { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 12px; }
+.senses li::marker { font-weight: 800; color: var(--muted); }
+.sense { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.sense-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sense-body .d { font-size: 17px; }
+.sense-body .x { color: var(--muted); font-style: italic; font-size: 15px; }
+.syns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); font-weight: 800; }
+.syns button { border: 1px solid var(--line); background: var(--sky); border-radius: 999px; padding: 2px 10px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.syns button:hover { border-color: var(--teal); color: var(--teal); }
+.addcard { flex: none; border: 1.5px solid var(--teal); color: var(--teal); background: var(--panel); border-radius: 10px; padding: 4px 10px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.addcard[aria-pressed="true"] { background: var(--teal); color: var(--on-accent); }
+.more-senses { align-self: flex-start; }
+.tray { border: 2px dashed var(--feather); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.tray-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.tray-words span { background: var(--key-op); color: var(--violet); border-radius: 999px; padding: 3px 4px 3px 10px; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+.tray-words button { border: 0; background: none; color: inherit; font-weight: 800; padding: 0 6px; }
+.credit { font-size: 13px; color: var(--muted); margin: 0; }
+.credit a { color: inherit; }
 @media (max-width: 520px) {
-  .tab { font-size: 13px; padding: 6px 2px; }
+  .tabs { gap: 5px; }
+  .tab { font-size: 11px; padding: 6px 1px; border-radius: 10px; }
+  .sense { flex-direction: column; }
   .tab svg { width: 24px; height: 24px; }
   .panel { padding: 16px; }
   .settings { grid-template-columns: minmax(0,1fr); }
@@ -210,6 +246,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); height: 28px; }
     <button class="tab" role="tab" id="tab-tuner" aria-controls="tuner" aria-selected="false">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22 A12 12 0 0 1 27 22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 23 L20 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="23" r="2.5" fill="currentColor"/></svg>
       Tuner
+    </button>
+    <button class="tab" role="tab" id="tab-dictionary" aria-controls="dictionary" aria-selected="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6 Q11 4 16 7 Q21 4 26 6 V26 Q21 24 16 27 Q11 24 6 26 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 7 V27" stroke="currentColor" stroke-width="2"/><path d="M9 11 H13 M9 15 H13 M19 11 H23 M19 15 H23" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Dictionary
     </button>
   </div>
 
@@ -340,6 +380,24 @@ input[type="range"] { width: 100%; accent-color: var(--teal); height: 28px; }
     </div>
     <p class="privacy">The tuner listens through your microphone only while it's on. The sound is checked right here on your device and is never recorded, sent or saved.</p>
   </section>
+
+  <!-- DICTIONARY -->
+  <section class="panel" id="dictionary" role="tabpanel" aria-labelledby="tab-dictionary" hidden>
+    <h2>Dictionary</h2>
+    <form class="search" id="dictForm" role="search" autocomplete="off">
+      <input type="search" id="dictInput" placeholder="Look up a word" spellcheck="false" autocapitalize="none" aria-label="Word to look up"
+        role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <button class="btn primary" type="submit">Look up</button>
+      <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+    </form>
+    <div id="dictOut" aria-live="polite"><p class="note">Type a word to see what it means, how to use it, and words that mean the same thing. Try <button class="linkish" type="button" data-word="curious">curious</button>, <button class="linkish" type="button" data-word="photosynthesis">photosynthesis</button> or <button class="linkish" type="button" data-word="geese">geese</button>.</p></div>
+    <div class="tray" id="tray" hidden>
+      <div class="row" style="justify-content:space-between"><span class="label" id="trayLabel">My word list</span><button class="btn quiet" type="button" id="trayClear">Clear</button></div>
+      <div class="tray-words" id="trayWords"></div>
+      <div class="row"><button class="btn primary" type="button" id="trayMake">Make flashcards</button><span class="hint">Opens Flashcards with these words, ready to check and save.</span></div>
+    </div>
+    <p class="credit">About 145,000 words from <a href="/toolbox/dict/WORDNET-LICENSE.txt" target="_blank" rel="noopener">WordNet 3.1</a>, Princeton University, with rude and adult words removed for students. Lookups stay on this site.</p>
+  </section>
 </main>
 
 <script>
@@ -356,10 +414,11 @@ scHit({ e: "view", p: "toolbox" });
 </script>
 <script src="/toolbox/calc-logic.js"></script>
 <script src="/toolbox/tuner-logic.js"></script>
+<script src="/toolbox/dict-logic.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const TOOLS = ["coin", "metronome", "calculator", "tuner"];
+  const TOOLS = ["coin", "metronome", "calculator", "tuner", "dictionary"];
   const used = new Set();
   const markUsed = (tool) => { if (!used.has(tool)) { used.add(tool); scHit({ e: "tb_use", tool }); } };
   let current = "coin";
@@ -687,6 +746,178 @@ scHit({ e: "view", p: "toolbox" });
   }
   $("tunerBtn").onclick = () => (stream ? stopTuner() : startTuner());
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopTuner(); });
+
+  // ---------- dictionary ----------
+  const D = window.ToolboxDict;
+  const POS = { n: "noun", v: "verb", a: "adjective", r: "adverb" };
+  const TRAY_KEY = "smartcubby.dict.words.v1", HANDOFF_KEY = "smartcubby.flashcards.import";
+  let dictIndex = null;
+  const files = new Map();
+  async function getFile(name) {
+    if (!files.has(name)) files.set(name, fetch("/toolbox/dict/" + name).then((r) => { if (!r.ok) throw new Error("load"); return r.json(); }));
+    try { return await files.get(name); } catch (e) { files.delete(name); throw e; }
+  }
+  async function getIndex() {
+    if (!dictIndex) { const r = await fetch("/toolbox/dict/index.json"); if (!r.ok) throw new Error("load"); dictIndex = await r.json(); }
+    return dictIndex;
+  }
+
+  // pronunciation: only voices that run on this device, so the word isn't sent anywhere
+  let voice = null;
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices().filter((v) => v.localService && /^en(-|_|$)/i.test(v.lang));
+      voice = vs.find((v) => /en-US/i.test(v.lang)) || vs[0] || null;
+    } catch (e) { voice = null; }
+  }
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+  function say(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
+
+  // word list for flashcards (kept in this browser only)
+  let tray = [];
+  try { tray = JSON.parse(localStorage.getItem(TRAY_KEY)) || []; } catch (e) { tray = []; }
+  const saveTray = () => { try { localStorage.setItem(TRAY_KEY, JSON.stringify(tray)); } catch (e) {} };
+  const cardKey = (front, back) => front + "\u0000" + back;
+  function renderTray() {
+    $("tray").hidden = !tray.length;
+    $("trayLabel").textContent = `My word list (${tray.length})`;
+    const box = $("trayWords"); box.textContent = "";
+    tray.forEach((c, i) => {
+      const chip = document.createElement("span"); chip.append(c.front);
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + c.front);
+      x.onclick = () => { tray.splice(i, 1); saveTray(); renderTray(); syncAddButtons(); };
+      chip.append(x); box.append(chip);
+    });
+  }
+  function syncAddButtons() {
+    const have = new Set(tray.map((c) => cardKey(c.front, c.back)));
+    document.querySelectorAll("#dictOut .addcard").forEach((b) => {
+      const on = have.has(cardKey(b.dataset.front, b.dataset.back));
+      b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "✓ Added" : "+ Flashcard";
+    });
+  }
+  $("trayClear").onclick = () => { tray = []; saveTray(); renderTray(); syncAddButtons(); };
+  $("trayMake").onclick = () => {
+    try { localStorage.setItem(HANDOFF_KEY, JSON.stringify({ title: "Vocabulary words", cards: tray.slice(0, 200) })); } catch (e) {}
+    tray = []; saveTray();
+    location.href = "/flashcards/#new-from-dictionary";
+  };
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function wordButton(w, cls) { const b = el("button", cls || "linkish", w); b.type = "button"; b.onclick = () => lookUp(w); return b; }
+
+  function renderEntry(r) {
+    const out = $("dictOut"); out.textContent = "";
+    const box = el("article", "entry");
+    const head = el("div", "entry-head");
+    head.append(el("h3", null, r.entry.w));
+    if (voice) { const b = el("button", "say", "🔊 Say it"); b.type = "button"; b.setAttribute("aria-label", "Say " + r.entry.w + " out loud"); b.onclick = () => say(r.entry.w); head.append(b); }
+    box.append(head);
+    if (r.formOf) { const n = el("p", "note"); n.append(`“${r.formOf}” is a form of `, el("b", null, r.entry.w), "."); box.append(n); }
+    if (r.also && r.also.length) {
+      const n = el("p", "note", r.formOf ? "Also see: " : "Also see ");
+      r.also.forEach((w, i) => { if (i) n.append(", "); n.append(wordButton(w)); });
+      box.append(n);
+    }
+    for (const [p, senses] of r.entry.p) {
+      const sec = el("section", "pos"); sec.append(el("h4", null, POS[p] || p));
+      const ol = el("ol", "senses");
+      senses.forEach((s, i) => {
+        const li = el("li"); if (i >= 5) li.hidden = true;
+        const row = el("div", "sense"), body = el("div", "sense-body");
+        body.append(el("span", "d", s.d));
+        (s.x || []).forEach((x) => body.append(el("span", "x", "“" + x + "”")));
+        if (s.y && s.y.length) {
+          const syn = el("div", "syns", "Same as:");
+          s.y.forEach((y) => syn.append(wordButton(y, "")));
+          body.append(syn);
+        }
+        const add = el("button", "addcard", "+ Flashcard"); add.type = "button";
+        add.dataset.front = r.entry.w; add.dataset.back = `(${POS[p] || p}) ${s.d}`;
+        add.setAttribute("aria-label", `Add “${r.entry.w}”, ${POS[p] || p} meaning ${i + 1}, to your flashcard word list`);
+        add.onclick = () => {
+          const k = cardKey(add.dataset.front, add.dataset.back), at = tray.findIndex((c) => cardKey(c.front, c.back) === k);
+          if (at >= 0) tray.splice(at, 1); else if (tray.length < 200) tray.push({ front: add.dataset.front, back: add.dataset.back });
+          saveTray(); renderTray(); syncAddButtons();
+        };
+        row.append(body, add); li.append(row); ol.append(li);
+      });
+      sec.append(ol);
+      if (senses.length > 5) {
+        const more = el("button", "btn quiet more-senses", `Show ${senses.length - 5} more meaning${senses.length - 5 === 1 ? "" : "s"}`); more.type = "button";
+        more.onclick = () => { ol.querySelectorAll("li[hidden]").forEach((li) => (li.hidden = false)); more.remove(); };
+        sec.append(more);
+      }
+      box.append(sec);
+    }
+    out.append(box); syncAddButtons();
+  }
+
+  let lookupSeq = 0;
+  async function lookUp(q) {
+    const word = D.normalize(q);
+    hideSuggest();
+    if (!word) return;
+    $("dictInput").value = q.trim ? q.trim() : q;
+    const seq = ++lookupSeq;
+    $("dictOut").textContent = ""; $("dictOut").append(el("p", "note", "Looking up…"));
+    try {
+      const idx = await getIndex();
+      const r = await D.resolve(word, idx.buckets, getFile);
+      if (seq !== lookupSeq) return;
+      if (r.word) { renderEntry(r); markUsed("dictionary"); }
+      else {
+        const out = $("dictOut"); out.textContent = "";
+        const p = el("p", "note"); p.append("No match for ", el("b", null, "“" + word + "”"), ". ");
+        if (r.near.length) { p.append("Did you mean "); r.near.forEach((w, i) => { if (i) p.append(i === r.near.length - 1 ? " or " : ", "); p.append(wordButton(w)); }); p.append("?"); }
+        else p.append("Check the spelling, or try a simpler form of the word.");
+        out.append(p);
+      }
+      $("dictOut").scrollIntoView({ block: "nearest" });
+    } catch (e) {
+      if (seq !== lookupSeq) return;
+      $("dictOut").textContent = ""; $("dictOut").append(el("p", "error", "Couldn't load the dictionary. Check your connection and try again."));
+    }
+  }
+
+  // suggestions while typing
+  let sugIndex = -1, sugTimer = 0;
+  function hideSuggest() { $("suggest").hidden = true; $("dictInput").setAttribute("aria-expanded", "false"); sugIndex = -1; }
+  async function updateSuggest() {
+    const q = D.normalize($("dictInput").value);
+    if (q.length < 2) { hideSuggest(); return; }
+    try {
+      const idx = await getIndex(), f = await getFile(D.fileFor(q, idx.buckets));
+      if (D.normalize($("dictInput").value) !== q) return;
+      const list = D.startingWith(q, f.words, 8).filter((w) => w !== q || true);
+      const ul = $("suggest"); ul.textContent = ""; sugIndex = -1;
+      if (!list.length || (list.length === 1 && list[0] === q)) { hideSuggest(); return; }
+      list.forEach((w, i) => {
+        const li = el("li", null, f.words[w].w); li.id = "sug-" + i; li.setAttribute("role", "option");
+        li.addEventListener("mousedown", (e) => { e.preventDefault(); lookUp(w); });
+        ul.append(li);
+      });
+      ul.hidden = false; $("dictInput").setAttribute("aria-expanded", "true");
+    } catch (e) { hideSuggest(); }
+  }
+  function moveSuggest(d) {
+    const items = [...$("suggest").children]; if ($("suggest").hidden || !items.length) return false;
+    sugIndex = (sugIndex + d + items.length) % items.length;
+    items.forEach((li, i) => li.setAttribute("aria-selected", String(i === sugIndex)));
+    $("dictInput").setAttribute("aria-activedescendant", items[sugIndex].id);
+    return true;
+  }
+  $("dictInput").addEventListener("input", () => { clearTimeout(sugTimer); sugTimer = setTimeout(updateSuggest, 120); });
+  $("dictInput").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { if (moveSuggest(1)) e.preventDefault(); }
+    else if (e.key === "ArrowUp") { if (moveSuggest(-1)) e.preventDefault(); }
+    else if (e.key === "Escape") hideSuggest();
+    else if (e.key === "Enter" && sugIndex >= 0 && !$("suggest").hidden) { e.preventDefault(); lookUp($("suggest").children[sugIndex].textContent); }
+  });
+  $("dictInput").addEventListener("blur", () => setTimeout(hideSuggest, 100));
+  $("dictForm").addEventListener("submit", (e) => { e.preventDefault(); lookUp($("dictInput").value); });
+  $("dictOut").addEventListener("click", (e) => { const b = e.target.closest("[data-word]"); if (b) lookUp(b.dataset.word); });
+  renderTray();
 
   show(location.hash.slice(1) || "coin");
 })();

@@ -852,7 +852,18 @@ scHit({ e: "view", p: "flashcards" });
   // ---- start ----
   renderMine();
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash) { $("codeInput").value = fmtCode(hash); openSet(hash); } else show("home");
+  // Words sent from the Toolbox dictionary: open a new set with them, ready to check and save.
+  if (hash === "new-from-dictionary") {
+    let handoff = null;
+    try { handoff = JSON.parse(localStorage.getItem("smartcubby.flashcards.import")); localStorage.removeItem("smartcubby.flashcards.import"); } catch (e) {}
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    if (handoff && Array.isArray(handoff.cards) && handoff.cards.length) {
+      startNew();
+      fillEditor(handoff.title || "", handoff.cards.slice(0, 200));
+      setMsg($("editMsg"), `Added ${handoff.cards.length} word${handoff.cards.length === 1 ? "" : "s"} from the dictionary. Give the set a name, check the cards, then save.`, "ok");
+      $("setTitle").focus(); $("setTitle").select();
+    } else show("home");
+  } else if (hash) { $("codeInput").value = fmtCode(hash); openSet(hash); } else show("home");
 })();
 </script>
 </body>
