@@ -6,7 +6,7 @@ The code behind [smart-cubby.com](https://smart-cubby.com): free games and study
 - **Flashcards**: make a set (or paste a list or a Quizlet export), quiz yourself, and share it with classmates using a short code.
 - **Name Hat**: draw names for a secret gift swap. Everyone gets a private link that shows only whose name they got.
 - **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific), a chromatic tuner, and an English dictionary with synonyms.
-- **Math Tools**: a unit circle you can drag around, with the angle, x = cos θ and y = sin θ, exact values like √3/2 at special angles, and sine and cosine waves that trace as you go.
+- **Math Tools**: a unit circle you can drag around, with the angle, x = cos θ and y = sin θ, exact values like √3/2 at special angles, and sine and cosine waves that trace as you go. Plus **Matrices**: drag where î and ĵ land (or type a 2×2 matrix, or pick an example like a rotation or a mirror) and watch the grid and a letter F bend. It shows the determinant as the change in area and draws the eigenvectors, the directions that don't turn. A closed-by-default section combines two matrices and shows that order matters.
 - **Sound Effects**: 18 sounds, from thunder and sonar to a slide whistle and a sad trombone, plus a Doppler-effect demo with a speed slider. Any sound can be saved as a .wav file for projects.
 
 ## Want to help?
@@ -63,8 +63,9 @@ public/                      the website, served as-is
     dict-logic.js            dictionary lookups: base forms (geese -> goose), suggestions, misspellings
     dict/                    the dictionary itself: about 67 files built from WordNet (don't edit by hand)
 scripts/build-dictionary.mjs rebuilds toolbox/dict from WordNet, including the word filter
-  math-tools/                Math Tools page (the unit circle so far)
+  math-tools/                Math Tools page: tabs for the unit circle and matrices
     math-logic.js            angles, radians as fractions of π, exact sine/cosine at special angles
+    linalg-logic.js          2×2 matrices: apply, multiply, determinant, eigenvectors, the examples
   sound-effects/             Sound Effects page
     sounds.js                the 18 sounds: each is a recipe of tones, noise and filters
     sfx-logic.js             Doppler physics and saving a sound as a .wav file
@@ -135,9 +136,10 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 
 ## How Math Tools works
 
-- Each tool is a section on `public/math-tools/index.html`, drawn with SVG by the page's script. The unit circle and the waves share one vertical scale, so on wide screens a dashed line carries the point's height straight across to the sine wave.
+- Each tool is a tab and a section on `public/math-tools/index.html`, drawn with SVG by the page's script. Links can open a tab directly: `/math-tools/#matrices`. The unit circle and the waves share one vertical scale, so on wide screens a dashed line carries the point's height straight across to the sine wave.
 - Exact values are worked out from the reference angle and the quadrant's signs, and tests check every one against the real sine and cosine.
-- **Adding a tool:** add a section to the page, add its id to `MATH_TOOLS` in `netlify/lib/stats-core.mjs`, and add its name to `mtNames` in `public/stats/index.html`.
+- **Matrices:** a matrix is stored as `[a, b, c, d]`; its columns are where î and ĵ land. Play slides from the identity to the matrix. When combining, B·A means "do A first, then B". Eigenvectors and the determinant are always for the final matrix, and tests check them for rotations, shears, mirrors and scalings.
+- **Adding a tool:** add a tab and a section to the page, add its id to `MATH_TOOLS` in `netlify/lib/stats-core.mjs`, and add its name to `mtNames` in `public/stats/index.html`.
 
 ## How Sound Effects works
 

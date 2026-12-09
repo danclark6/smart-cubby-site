@@ -12,7 +12,7 @@ export const EVENTS_STORE = "stats-events";
 const TZ = "America/New_York";
 
 const PAGES = new Set(["home", "flashcards", "map-spotter", "name-hat", "toolbox", "sound-effects", "math-tools"]);
-const MATH_TOOLS = new Set(["unit-circle"]);
+const MATH_TOOLS = new Set(["unit-circle", "matrices"]);
 // Must match the ids in public/sound-effects/sounds.js (a test checks this).
 export const SOUNDS = new Set(["thunder", "sonar", "doppler", "spooky-laugh", "slide-whistle", "car-horn", "spring", "rimshot",
   "sad-trombone", "laser", "bomb", "buzzer", "ding", "drum-roll", "heartbeat", "wind", "bubbles", "clock"]);

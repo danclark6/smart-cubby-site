@@ -301,7 +301,7 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
     const sfxRows = Object.entries(d.sfx || {}).sort((a, b) => b[1].plays - a[1].plays || b[1].saves - a[1].saves).map(([k, v]) => [sfxNames[k] || k, n(v.plays), n(v.saves)]);
     table($("sfxTable"), [["Sound"], ["Played", 1], ["Saved", 1]], sfxRows, "No sounds played yet.");
     const tb = d.toolbox || {};
-    const mtNames = { "unit-circle": "Unit circle" };
+    const mtNames = { "unit-circle": "Unit circle", "matrices": "Matrices" };
     const tbRows = [["coin", "Coin flip"], ["metronome", "Metronome"], ["calculator", "Calculator"], ["tuner", "Tuner"], ["dictionary", "Dictionary"]].map(([k, label]) => [label, n(tb[k] || 0)]);
     const mtRows = Object.entries(mtNames).map(([k, label]) => ["Math Tools: " + label, n((d.mathTools || {})[k] || 0)]);
     const allTools = tbRows.concat(mtRows);

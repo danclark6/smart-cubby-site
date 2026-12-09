@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Math Tools · Smart Cubby</title>
-<meta name="description" content="Interactive math tools for students. Drag a point around the unit circle and watch the angle, x, y, sine and cosine change. Free, no ads, no sign ups.">
+<meta name="description" content="Interactive math tools for students: a unit circle and a matrix transformation tool. Drag things around and watch the math change. Free, no ads, no sign ups.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -121,6 +121,65 @@ svg .theta { fill: var(--violet); font-size: 15px; font-weight: 800; }
 .legend i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
 .soon { color: var(--muted); font-size: 15px; margin: 0; }
 
+
+[hidden] { display: none !important; }
+/* tabs */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { border: 2px solid var(--ink); border-radius: 12px; background: var(--panel); padding: 8px 16px; font-weight: 800; box-shadow: 3px 3px 0 var(--feather-light); }
+.tab[aria-selected="true"] { background: var(--violet); color: var(--on-accent); box-shadow: 3px 3px 0 var(--ink); }
+
+/* ---------- matrices ---------- */
+.mx-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.plane-box { aspect-ratio: 1 / 1; max-width: 100%; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+#planeSvg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+#planeSvg .ghost { stroke: var(--grid); stroke-width: 1; }
+#planeSvg .tgrid { stroke: var(--muted); stroke-width: 1; opacity: .35; }
+#planeSvg .taxis { stroke: var(--muted); stroke-width: 2; opacity: .8; }
+#planeSvg .area-pos { fill: #c99a2e; opacity: .28; }
+#planeSvg .area-neg { fill: var(--coral); opacity: .28; }
+#planeSvg .area-edge { fill: none; stroke: #c99a2e; stroke-width: 1.5; }
+#planeSvg .area-edge.neg { stroke: var(--coral); }
+#planeSvg .f-ghost { fill: none; stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .55; }
+#planeSvg .f-mid { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; }
+#planeSvg .f-shape { fill: var(--violet); fill-opacity: .55; stroke: var(--violet); stroke-width: 2; stroke-linejoin: round; }
+#planeSvg .eig { stroke: var(--violet); stroke-width: 2; stroke-dasharray: 8 6; opacity: .9; }
+#planeSvg .eig-lbl { fill: var(--violet); font-size: 13px; font-weight: 800; }
+#planeSvg .vi { stroke: var(--teal); stroke-width: 4; stroke-linecap: round; }
+#planeSvg .vj { stroke: var(--coral); stroke-width: 4; stroke-linecap: round; }
+#planeSvg .head-i { fill: var(--teal); }
+#planeSvg .head-j { fill: var(--coral); }
+#planeSvg .grab { fill: transparent; cursor: grab; }
+#planeSvg .grab-ring { fill: var(--panel); stroke-width: 3; }
+#planeSvg .vlbl { font-size: 16px; font-weight: 800; }
+#planeSvg .area-lbl { fill: var(--ink); font-size: 13px; font-weight: 800; }
+.mx-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.matrix { display: inline-grid; grid-template-columns: auto auto; gap: 6px 10px; padding: 8px 14px; position: relative; align-self: flex-start; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 3px solid var(--ink); }
+.matrix::before { left: 0; border-right: 0; border-radius: 8px 0 0 8px; }
+.matrix::after { right: 0; border-left: 0; border-radius: 0 8px 8px 0; }
+.matrix input { width: 5.2ch; font-family: var(--f-num); font-size: 22px; font-weight: 700; text-align: center; padding: 4px; border: 2px solid var(--line); border-radius: 10px; background: var(--sky); }
+.matrix input.ci { border-bottom: 4px solid var(--teal); }
+.matrix input.cj { border-bottom: 4px solid var(--coral); }
+.matrix input:focus { outline: none; border-color: var(--violet); }
+.mx-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.colkey { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.colkey b { font-weight: 800; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { border: 1.5px solid var(--line); background: var(--sky); border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 14px; }
+.presets button:hover { border-color: var(--violet); color: var(--violet); }
+.fact { background: var(--sky); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; border-left: 5px solid var(--c, var(--line)); }
+.fact .k { font-size: 13px; font-weight: 800; color: var(--muted); }
+.fact .v { font-family: var(--f-num); font-weight: 700; font-size: 22px; }
+.fact p { margin: 0; font-size: 15px; }
+.fact.det { --c: #c99a2e; }
+.fact.det.neg { --c: var(--coral); }
+.fact.eigen { --c: var(--violet); }
+.combine { border: 2px dashed var(--feather-light); border-radius: 14px; padding: 10px 12px; }
+.combine summary { cursor: pointer; font-weight: 800; }
+.combine[open] { display: flex; flex-direction: column; gap: 10px; }
+.combine select { font: inherit; padding: 4px 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--sky); }
+.mx-note { font-size: 14px; color: var(--muted); margin: 0; }
+@media (max-width: 760px) { .mx-stage { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .stage { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   #waveBox { aspect-ratio: 2 / 1; }
@@ -144,7 +203,12 @@ svg .theta { fill: var(--violet); font-size: 15px; font-weight: 800; }
     <h1>Math Tools</h1>
   </div>
 
-  <section class="panel" id="unit-circle" aria-labelledby="ucTitle">
+  <div class="tabs" role="tablist" aria-label="Math tools">
+    <button class="tab" role="tab" id="tab-unit-circle" aria-controls="unit-circle" aria-selected="true">Unit circle</button>
+    <button class="tab" role="tab" id="tab-matrices" aria-controls="matrices" aria-selected="false">Matrices</button>
+  </div>
+
+  <section class="panel" id="unit-circle" role="tabpanel" aria-labelledby="ucTitle">
     <h2 id="ucTitle">Unit circle</h2>
     <p class="hint">Drag the purple point around the circle, or tap anywhere on it. The point is always 1 away from the center, so its <b>x</b> is cos θ and its <b>y</b> is sin θ.</p>
 
@@ -180,7 +244,53 @@ svg .theta { fill: var(--violet); font-size: 15px; font-weight: 800; }
     <p class="hint">Keyboard: click the circle, then use ← → (1° at a time) or Shift + ← → (15°). The small dots are the special angles; tap one to jump there.</p>
   </section>
 
-  <p class="soon">More math tools are on the way.</p>
+  <section class="panel" id="matrices" role="tabpanel" aria-labelledby="mxTitle" hidden>
+    <h2 id="mxTitle">Matrices</h2>
+    <p class="hint">A 2×2 matrix moves every point of the plane at once. Its <b>first column</b> is where <b style="color:var(--teal)">î</b> (one step right) lands, and its <b>second column</b> is where <b style="color:var(--coral)">ĵ</b> (one step up) lands. Everything else follows along. Drag the tips of î and ĵ, type numbers, or pick an example.</p>
+    <div class="mx-stage">
+      <div class="plane-box"><svg id="planeSvg" role="img" aria-label="The plane, with a grid, the letter F and the vectors i-hat and j-hat, after the matrix moves them"></svg></div>
+      <div class="mx-side">
+        <div class="mx-row">
+          <div class="matrix" aria-label="Matrix A">
+            <input class="ci" id="ma" type="number" step="0.1" value="1" aria-label="Row 1, column 1 (where î lands, x)">
+            <input class="cj" id="mb" type="number" step="0.1" value="1" aria-label="Row 1, column 2 (where ĵ lands, x)">
+            <input class="ci" id="mc" type="number" step="0.1" value="0" aria-label="Row 2, column 1 (where î lands, y)">
+            <input class="cj" id="md" type="number" step="0.1" value="1" aria-label="Row 2, column 2 (where ĵ lands, y)">
+          </div>
+          <div class="colkey"><span><b style="color:var(--teal)">î</b> lands at (<span id="ki">1, 0</span>)</span><span><b style="color:var(--coral)">ĵ</b> lands at (<span id="kj">1, 1</span>)</span></div>
+        </div>
+        <div class="mx-row">
+          <button class="btn" type="button" id="mxPlay">▶ Play from the start</button>
+          <label class="check"><input type="checkbox" id="mxEig" checked> Show eigenvectors</label>
+        </div>
+        <div>
+          <span class="k" style="font-size:13px;font-weight:800;color:var(--muted)">EXAMPLES</span>
+          <div class="presets" id="mxPresets"></div>
+          <p class="mx-note" id="mxAbout"></p>
+        </div>
+        <div class="fact det" id="detBox"><span class="k">DETERMINANT (area change)</span><span class="v" id="detVal">1</span><p id="detText"></p></div>
+        <div class="fact eigen" id="eigBox"><span class="k">EIGENVECTORS (directions that don't turn)</span><p id="eigText"></p></div>
+        <details class="combine" id="combine">
+          <summary>Combine two matrices</summary>
+          <p class="mx-note">Do <b>A</b> (the matrix above) first, then <b>B</b>. The result is one matrix, the product <b>B·A</b>. Watch what happens when you swap the order.</p>
+          <div class="mx-row">
+            <div class="matrix" aria-label="Matrix B">
+              <input id="ba" type="number" step="0.1" value="0" aria-label="B row 1, column 1">
+              <input id="bb" type="number" step="0.1" value="-1" aria-label="B row 1, column 2">
+              <input id="bc" type="number" step="0.1" value="1" aria-label="B row 2, column 1">
+              <input id="bd" type="number" step="0.1" value="0" aria-label="B row 2, column 2">
+            </div>
+            <label class="field" for="bPreset">B is <select id="bPreset"></select></label>
+          </div>
+          <div class="mx-row">
+            <button class="btn" type="button" id="mxPlay2">▶ Play: A, then B</button>
+            <button class="btn" type="button" id="mxSwap" aria-pressed="false">Swap the order</button>
+          </div>
+          <p class="mx-note" id="prodText"></p>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -196,6 +306,7 @@ window.scHit = function (d) {
 scHit({ e: "view", p: "math-tools" });
 </script>
 <script src="/math-tools/math-logic.js"></script>
+<script src="/math-tools/linalg-logic.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -221,6 +332,7 @@ scHit({ e: "view", p: "math-tools" });
   let geo = null;
   function layout() {
     const cb = $("circleBox").getBoundingClientRect(), wb = $("waveBox").getBoundingClientRect();
+    if (cb.width < 20) return; // tab is hidden
     const size = cb.width;
     const r = size * 0.36;               // radius of the unit circle in pixels
     const sideBySide = Math.abs(cb.top - wb.top) < 4;
@@ -443,6 +555,241 @@ scHit({ e: "view", p: "math-tools" });
 
   new ResizeObserver(() => layout()).observe($("stage"));
   layout();
+})();
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LA = window.LinAlg;
+  const NS = "http://www.w3.org/2000/svg";
+
+  // ---------- tabs ----------
+  const TABS = ["unit-circle", "matrices"];
+  function showTab(id, focus) {
+    if (!TABS.includes(id)) id = "unit-circle";
+    TABS.forEach((t) => {
+      $(t).hidden = t !== id;
+      $("tab-" + t).setAttribute("aria-selected", String(t === id));
+      $("tab-" + t).tabIndex = t === id ? 0 : -1;
+    });
+    if (focus) $("tab-" + id).focus();
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    if (id === "matrices") requestAnimationFrame(draw);
+  }
+  TABS.forEach((t, i) => {
+    $("tab-" + t).addEventListener("click", () => showTab(t));
+    $("tab-" + t).addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); showTab(TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true); }
+    });
+  });
+
+  // ---------- state ----------
+  let A = [1, 1, 0, 1];          // the main matrix (starts as a shear)
+  let B = [0, -1, 1, 0];         // second matrix for "combine" (rotate 90°)
+  let swapped = false;           // false: B·A (A first); true: A·B (B first)
+  let shown = A.slice();         // what's drawn right now (changes during animation)
+  let mid = null;                // in combine animations: where the F was after the first step
+  let anim = 0, used = false;
+  const markUsed = () => { if (!used) { used = true; scHit({ e: "mt_use", tool: "matrices" }); } };
+  const combining = () => $("combine").open;
+  const firstM = () => (swapped ? B : A), secondM = () => (swapped ? A : B);
+  const target = () => (combining() ? LA.product(secondM(), firstM()) : A);
+
+  // The letter F: lopsided on purpose, so turns and flips are easy to see.
+  const F = [[0, 0], [0.4, 0], [0.4, 0.85], [1, 0.85], [1, 1.25], [0.4, 1.25], [0.4, 1.6], [1.2, 1.6], [1.2, 2], [0, 2]];
+
+  // ---------- drawing ----------
+  let R = 4.5, size = 500;
+  function el(tag, attrs, parent, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.append(e); return e; }
+  function viewRange(m) {
+    // zoom out if the picture would leave the view; never closer than ±4.5
+    const w = $("planeSvg").getBoundingClientRect().width;
+    let ext = w && w < 460 ? 3.2 : 4.5; // phones get a closer view
+    for (const [x, y] of F.concat([[1, 0], [0, 1], [1, 1]])) { const [u, v] = LA.apply(m, x, y); ext = Math.max(ext, Math.abs(u) * 1.2, Math.abs(v) * 1.2); }
+    return Math.min(ext, 14);
+  }
+  function draw() {
+    const svg = $("planeSvg"), box = svg.getBoundingClientRect();
+    if (box.width < 20) return;
+    size = box.width;
+    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    svg.textContent = "";
+    const s = size / (2 * R), c = size / 2;
+    const P = (x, y) => [c + x * s, c - y * s];
+    const m = shown;
+    const N = Math.ceil(R * 2.5);
+    // the original grid, faint
+    for (let k = -Math.ceil(R); k <= Math.ceil(R); k++) {
+      el("line", { class: "ghost", x1: P(k, -R)[0], y1: 0, x2: P(k, R)[0], y2: size }, svg);
+      el("line", { class: "ghost", x1: 0, y1: P(0, k)[1], x2: size, y2: P(0, k)[1] }, svg);
+    }
+    // the moved grid
+    for (let k = -N; k <= N; k++) {
+      const [a1, a2] = [LA.apply(m, k, -N), LA.apply(m, k, N)], [b1, b2] = [LA.apply(m, -N, k), LA.apply(m, N, k)];
+      const cls = k === 0 ? "taxis" : "tgrid";
+      el("line", { class: cls, x1: P(...a1)[0], y1: P(...a1)[1], x2: P(...a2)[0], y2: P(...a2)[1] }, svg);
+      el("line", { class: cls, x1: P(...b1)[0], y1: P(...b1)[1], x2: P(...b2)[0], y2: P(...b2)[1] }, svg);
+    }
+    // the unit square becomes a parallelogram: its area is the determinant
+    const d = LA.det(m), corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => P(...LA.apply(m, x, y)));
+    const pts = corners.map((p) => p.join(",")).join(" ");
+    el("polygon", { class: d < 0 ? "area-neg" : "area-pos", points: pts }, svg);
+    el("polygon", { class: "area-edge" + (d < 0 ? " neg" : ""), points: pts }, svg);
+    // the F: where it started (dashed), halfway (combine), and where it is now
+    el("polygon", { class: "f-ghost", points: F.map(([x, y]) => P(x, y).join(",")).join(" ") }, svg);
+    if (mid) el("polygon", { class: "f-mid", points: F.map(([x, y]) => P(...LA.apply(mid, x, y)).join(",")).join(" ") }, svg);
+    el("polygon", { class: "f-shape", points: F.map(([x, y]) => P(...LA.apply(m, x, y)).join(",")).join(" ") }, svg);
+    // area label, at the middle of the parallelogram (only when it's big enough to read)
+    const ctr = P(...LA.apply(m, 0.5, 0.5));
+    if (Math.abs(d) * s * s > 2600) el("text", { class: "area-lbl", x: ctr[0], y: ctr[1] + 4, "text-anchor": "middle" }, svg, "area " + LA.num(d));
+    // eigenvector lines (for the final matrix, shown once the animation ends)
+    if ($("mxEig").checked && !anim) {
+      const e = LA.eigen(m);
+      if (e.kind === "two" || e.kind === "one") {
+        e.pairs.forEach(({ value, vector }, i) => {
+          const [vx, vy] = vector;
+          const p1 = P(-vx * R * 2, -vy * R * 2), p2 = P(vx * R * 2, vy * R * 2);
+          el("line", { class: "eig", x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] }, svg);
+          const t = R * (i ? 0.62 : 0.78), lp = P(vx * t, vy * t);
+          el("text", { class: "eig-lbl", x: lp[0] + 6, y: lp[1] - 6 }, svg, "×" + LA.num(value));
+        });
+      }
+    }
+    // î and ĵ with draggable tips
+    const o = P(0, 0), pi = P(m[0], m[2]), pj = P(m[1], m[3]);
+    const arrow = (cls, headCls, p, lbl, color) => {
+      el("line", { class: cls, x1: o[0], y1: o[1], x2: p[0], y2: p[1] }, svg);
+      const ang = Math.atan2(p[1] - o[1], p[0] - o[0]), h = 13;
+      if (Math.hypot(p[0] - o[0], p[1] - o[1]) > 6) {
+        const pa = [p[0] - h * Math.cos(ang - 0.45), p[1] - h * Math.sin(ang - 0.45)], pb = [p[0] - h * Math.cos(ang + 0.45), p[1] - h * Math.sin(ang + 0.45)];
+        el("polygon", { class: headCls, points: [p, pa, pb].map((q) => q.join(",")).join(" ") }, svg);
+      }
+      el("text", { class: "vlbl", x: p[0] + 10, y: p[1] - 10, style: "fill:" + color }, svg, lbl);
+    };
+    arrow("vi", "head-i", pi, "î", "var(--teal)");
+    arrow("vj", "head-j", pj, "ĵ", "var(--coral)");
+    if (!combining()) {
+      for (const [which, p, col] of [["i", pi, "var(--teal)"], ["j", pj, "var(--coral)"]]) {
+        el("circle", { class: "grab-ring", cx: p[0], cy: p[1], r: 7, style: "stroke:" + col }, svg);
+        const g = el("circle", { class: "grab", cx: p[0], cy: p[1], r: 22 }, svg);
+        g.dataset.which = which;
+      }
+    }
+  }
+
+  // ---------- words ----------
+  const times = (v) => LA.num(Math.abs(v));
+  function dirText(v) { const k = Math.max(Math.abs(v[0]), Math.abs(v[1])); return "(" + LA.num(v[0] / k) + ", " + LA.num(v[1] / k) + ")"; }
+  function lamText(l) {
+    if (Math.abs(l) < 0.005) return "squashed to the center (×0)";
+    if (Math.abs(l - 1) < 0.005) return "left the same (×1)";
+    if (Math.abs(l + 1) < 0.005) return "flipped to the other side (×−1)";
+    if (l < 0) return "flipped and scaled by " + times(l) + " (×" + LA.num(l) + ")";
+    return (l > 1 ? "stretched " : "shrunk ") + "×" + LA.num(l);
+  }
+  function describe() {
+    const m = target(), d = LA.det(m);
+    $("detVal").textContent = LA.num(d);
+    $("detBox").classList.toggle("neg", d < -0.005);
+    let t;
+    if (Math.abs(d) < 0.005) t = "The whole plane is squashed flat, onto a line or a single point. Information is lost, so this can't be undone.";
+    else {
+      const a = Math.abs(d);
+      t = Math.abs(a - 1) < 0.005 ? "Areas stay the same size" : a > 1 ? `Every area becomes ${times(d)}× as big` : `Every area shrinks to ${times(d)} of its size`;
+      t += d < 0 ? ", and the plane is flipped over like a mirror. That's why the F is backwards." : ". The shaded square shows it: it started with area 1.";
+    }
+    $("detText").textContent = t;
+    const e = LA.eigen(m);
+    let et;
+    if (e.kind === "none") et = "None. Every direction gets turned, so no line stays put. Rotations do this.";
+    else if (e.kind === "all") et = "Every direction! Nothing turns; everything is " + lamText(e.pairs[0].value) + ".";
+    else et = e.pairs.map((p) => `Along ${dirText(p.vector)}: ${lamText(p.value)}.`).join(" ") + (e.kind === "one" ? " Only this one line keeps its direction." : " Points on these dashed lines only stretch or flip; they don't turn.");
+    $("eigText").textContent = et;
+    $("ki").textContent = LA.num(A[0]) + ", " + LA.num(A[2]); $("kj").textContent = LA.num(A[1]) + ", " + LA.num(A[3]);
+    if (combining()) {
+      const p = target();
+      $("prodText").textContent = (swapped ? "A·B (B first, then A)" : "B·A (A first, then B)") + ` = [${LA.num(p[0])}, ${LA.num(p[1])}; ${LA.num(p[2])}, ${LA.num(p[3])}]` +
+        (LA.product(B, A).every((v, i) => Math.abs(v - LA.product(A, B)[i]) < 1e-9) ? ". These two happen to give the same answer either way." : ". Swap the order and you get a different matrix.");
+    }
+  }
+
+  // ---------- inputs ----------
+  const ids = ["ma", "mb", "mc", "md"], bids = ["ba", "bb", "bc", "bd"];
+  function syncInputs() {
+    ids.forEach((id, i) => { if (document.activeElement !== $(id)) $(id).value = LA.num(A[i]).replace("−", "-"); });
+    bids.forEach((id, i) => { if (document.activeElement !== $(id)) $(id).value = LA.num(B[i]).replace("−", "-"); });
+  }
+  function refresh() { if (!anim) { shown = target(); mid = null; } describe(); syncInputs(); draw(); }
+  ids.forEach((id, i) => $(id).addEventListener("input", () => { const v = parseFloat($(id).value); if (Number.isFinite(v)) { stopAnim(); A[i] = v; markUsed(); $("mxAbout").textContent = ""; R = viewRange(target()); refresh(); } }));
+  bids.forEach((id, i) => $(id).addEventListener("input", () => { const v = parseFloat($(id).value); if (Number.isFinite(v)) { stopAnim(); B[i] = v; $("bPreset").value = ""; R = Math.max(viewRange(target()), viewRange(firstM())); refresh(); } }));
+  $("mxEig").addEventListener("change", draw);
+  $("combine").addEventListener("toggle", () => { stopAnim(); R = viewRange(target()); refresh(); });
+  $("mxSwap").onclick = () => { swapped = !swapped; $("mxSwap").setAttribute("aria-pressed", String(swapped)); R = viewRange(target()); play(); };
+
+  // examples
+  for (const pr of LA.PRESETS) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = pr.name;
+    b.onclick = () => { A = pr.m.slice(); $("mxAbout").textContent = pr.about; markUsed(); play(); };
+    $("mxPresets").append(b);
+    const o = document.createElement("option"); o.value = pr.id; o.textContent = pr.name.toLowerCase(); $("bPreset").append(o);
+  }
+  const blank = document.createElement("option"); blank.value = ""; blank.textContent = "your own numbers"; $("bPreset").append(blank);
+  $("bPreset").value = "rot90";
+  $("bPreset").addEventListener("change", () => { const pr = LA.PRESETS.find((p) => p.id === $("bPreset").value); if (pr) { B = pr.m.slice(); play(); } });
+
+  // ---------- animation ----------
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = 0; } }
+  function play() {
+    stopAnim(); markUsed();
+    const two = combining(), first = firstM(), whole = target(), dur = 1400;
+    R = viewRange(two ? (Math.abs(LA.det(first)) > Math.abs(LA.det(whole)) ? first : whole) : whole);
+    R = Math.max(R, viewRange(first), viewRange(whole));
+    describe(); syncInputs();
+    const start = performance.now();
+    const frame = (now) => {
+      const t = (now - start) / dur;
+      if (!two) shown = LA.lerp(LA.I, whole, ease(Math.min(1, t)));
+      else if (t < 1) { shown = LA.lerp(LA.I, first, ease(t)); mid = null; }
+      else if (t < 1.25) { shown = first; }
+      else { mid = first; shown = LA.product(LA.lerp(LA.I, secondM(), ease(Math.min(1, t - 1.25))), first); }
+      const end = two ? 2.25 : 1;
+      if (t >= end) { anim = 0; shown = whole; draw(); return; }
+      draw(); anim = requestAnimationFrame(frame);
+    };
+    anim = requestAnimationFrame(frame);
+  }
+  $("mxPlay").onclick = () => { if (combining()) $("combine").open = false; play(); };
+  $("mxPlay2").onclick = play;
+
+  // ---------- dragging î and ĵ ----------
+  let drag = null;
+  function worldFrom(e) {
+    const box = $("planeSvg").getBoundingClientRect(), s = box.width / (2 * R);
+    let x = (e.clientX - box.left - box.width / 2) / s, y = (box.height / 2 - (e.clientY - box.top)) / s;
+    // tidy numbers: tenths, and whole numbers when close
+    const tidy = (v) => (Math.abs(v - Math.round(v)) < 0.15 ? Math.round(v) : Math.round(v * 10) / 10);
+    return [tidy(x), tidy(y)];
+  }
+  $("planeSvg").addEventListener("pointerdown", (e) => {
+    const g = e.target.closest(".grab"); if (!g) return;
+    stopAnim(); drag = g.dataset.which; markUsed(); $("mxAbout").textContent = "";
+    $("planeSvg").setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  $("planeSvg").addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const [x, y] = worldFrom(e);
+    if (drag === "i") { A[0] = x; A[2] = y; } else { A[1] = x; A[3] = y; }
+    refresh();
+  });
+  const end = () => { if (drag) { drag = null; R = viewRange(A); draw(); } };
+  $("planeSvg").addEventListener("pointerup", end);
+  $("planeSvg").addEventListener("pointercancel", end);
+
+  new ResizeObserver(() => { if (!drag && !anim) R = Math.max(viewRange(target()), combining() ? viewRange(firstM()) : 0); draw(); }).observe($("planeSvg").parentElement);
+  R = viewRange(A);
+  refresh();
+  showTab(location.hash.slice(1) || "unit-circle");
 })();
 </script>
 </body>
