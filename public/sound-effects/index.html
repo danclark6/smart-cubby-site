@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound Effects · Smart Cubby</title>
+<meta name="description" content="Free sound effects for students: thunder, sonar, the Doppler effect, a spooky laugh and more. Play them or save them for your projects. No ads, no sign ups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@600&display=swap">
+<style>
+/* Layout: a sound board. Big tappable pads grouped by kind, each with a save button; the Doppler pad is wider and has controls. Smart Cubby palette. */
+:root {
+  --sky: #eef2f7;
+  --panel: #ffffff;
+  --ink: #232a3a;
+  --muted: #5d6679;
+  --line: #d9dfe9;
+  --feather-light: #c9cfdb;
+  --teal: #1f8a83;
+  --violet: #7651a8;
+  --coral: #e0705a;
+  --brass: #c99a2e;
+  --on-accent: #ffffff;
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748; --feather-light: #4a5468;
+    --teal: #3cc0b6; --violet: #a98ad6; --coral: #ef8a75; --brass: #e2b54a; --on-accent: #10151f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748; --feather-light: #4a5468;
+  --teal: #3cc0b6; --violet: #a98ad6; --coral: #ef8a75; --brass: #e2b54a; --on-accent: #10151f;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.05; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+.home-link { color: var(--muted); font-weight: 800; font-size: 14px; text-decoration: none; align-self: flex-start; }
+.home-link:hover { color: var(--ink); }
+.title { display: flex; align-items: center; gap: 14px; }
+.title svg { width: 56px; height: 56px; flex: none; }
+.title h1 { font-size: clamp(38px, 7vw, 56px); font-weight: 800; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; display: flex; gap: 12px 18px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; box-shadow: 4px 4px 0 var(--feather-light); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sky); }
+.vol { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; min-width: 0; }
+.vol label { font-weight: 800; font-size: 14px; }
+.vol input { flex: 1; min-width: 0; accent-color: var(--teal); }
+.stopall { border: 2px solid var(--ink); border-radius: 10px; background: var(--panel); font-weight: 800; padding: 6px 14px; }
+.bar .hint { font-size: 14px; color: var(--muted); }
+
+#groups { display: flex; flex-direction: column; gap: 30px; }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group h2 { font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.group h2::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.pad { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 4px 4px 0 var(--c); min-width: 0; }
+.pad.wide { grid-column: span 2; }
+.play { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; background: none; padding: 14px 14px 10px; min-height: 96px; }
+.play b { font-family: var(--f-display); font-size: 21px; font-weight: 800; line-height: 1.1; }
+.play span { color: var(--muted); font-size: 14px; }
+.play::after { content: "▶"; position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 14px; padding-left: 2px; }
+.pad.playing .play::after { content: "■"; padding-left: 0; }
+.pad .play b, .pad .play span { padding-right: 40px; }
+.meter { height: 5px; background: transparent; }
+.meter i { display: block; height: 100%; width: 0; background: var(--c); }
+.pad.playing .meter i { animation: fill var(--d) linear forwards; }
+@keyframes fill { to { width: 100%; } }
+.foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 10px 10px; }
+.save { border: 1.5px solid var(--line); background: var(--sky); border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.save:hover { color: var(--ink); border-color: var(--c); }
+.save:disabled { opacity: .6; cursor: wait; }
+
+/* Doppler controls */
+.doppler-ctl { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 10px; }
+.doppler-ctl .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.doppler-ctl input[type="range"] { flex: 1 1 160px; min-width: 0; accent-color: var(--teal); }
+.doppler-ctl .speed { font-family: var(--f-num); font-weight: 600; min-width: 7ch; }
+.seg { display: inline-flex; background: var(--sky); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.physics { margin: 0; font-size: 14px; color: var(--muted); }
+.physics b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.g-science { --c: var(--teal); }
+.g-cartoon { --c: var(--violet); }
+.g-game { --c: var(--coral); }
+.credit { font-size: 14px; color: var(--muted); margin: 0; }
+
+@media (max-width: 520px) {
+  .pads { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pad.wide { grid-column: 1 / -1; }
+  .play { min-height: 88px; padding: 12px 10px 8px; }
+  .play b { font-size: 18px; }
+  .play span { font-size: 13px; }
+  .play::after { width: 28px; height: 28px; right: 8px; top: 8px; font-size: 12px; }
+  .pad .play b, .pad .play span { padding-right: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .pad.playing .meter i { animation: none; width: 100%; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="home-link" href="/">&larr; Smart Cubby</a>
+  <div class="title">
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <path d="M8 23 H18 L32 11 V49 L18 37 H8 Z" fill="var(--violet)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M39 22 Q45 30 39 38" fill="none" stroke="var(--teal)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M44 16 Q54 30 44 44" fill="none" stroke="var(--coral)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <h1>Sound Effects</h1>
+  </div>
+  <p class="lede">Tap a sound to play it. Save any sound as a .wav file for your videos, slideshows and presentations. They're made right here in your browser and free to use in your projects.</p>
+
+  <div class="bar">
+    <div class="vol"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="80"></div>
+    <button class="stopall" type="button" id="stopAll">Stop all</button>
+    <span class="hint">Esc stops everything.</span>
+  </div>
+
+  <div id="groups"></div>
+
+  <p class="credit">Every sound is made from tones and noise by your browser, so nothing is downloaded and nothing is recorded. Sounds you save are yours to use.</p>
+</main>
+
+<script>
+/* Anonymous usage counts: what was used, never who. No cookies, no IDs. */
+window.scHit = function (d) {
+  try { if (localStorage.getItem("smartcubby.nocount") === "1") return; } catch (e) {}
+  try {
+    var b = JSON.stringify(d);
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([b], { type: "application/json" }))) return;
+    fetch("/api/hit", { method: "POST", body: b, keepalive: true, headers: { "content-type": "application/json" } }).catch(function () {});
+  } catch (e) {}
+};
+scHit({ e: "view", p: "sound-effects" });
+</script>
+<script src="/sound-effects/sfx-logic.js"></script>
+<script src="/sound-effects/sounds.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const L = window.SfxLogic;
+  const BY_ID = Object.fromEntries(window.SFX_SOUNDS.map((s) => [s.id, s]));
+  const GROUPS = [
+    ["Science & nature", "g-science", ["doppler", "sonar", "thunder", "wind", "heartbeat", "clock"]],
+    ["Cartoon", "g-cartoon", ["slide-whistle", "spring", "car-horn", "spooky-laugh", "laser", "bomb", "bubbles"]],
+    ["Game show", "g-game", ["drum-roll", "ding", "buzzer", "rimshot", "sad-trombone"]],
+  ];
+  const settings = { doppler: Object.assign({}, BY_ID.doppler.defaults) };
+  const durOf = (s) => (typeof s.dur === "function" ? s.dur(settings[s.id] || s.defaults || {}) : s.dur);
+
+  // ---------- audio ----------
+  let ctx = null, master = null;
+  function outputChain(c) {
+    const g = c.createGain(), comp = c.createDynamicsCompressor();
+    comp.threshold.value = -8; comp.knee.value = 6; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+    g.connect(comp); comp.connect(c.destination);
+    return g;
+  }
+  async function audio() {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = outputChain(ctx); setVolume(); }
+    if (ctx.state === "suspended") await ctx.resume();
+    return ctx;
+  }
+  function setVolume() { if (master) master.gain.value = Math.pow($("vol").value / 100, 1.6) * 1.1; }
+  $("vol").addEventListener("input", setVolume);
+
+  const playing = new Map(); // id -> {voice, timer}
+  const counted = new Set();
+  async function play(id) {
+    const s = BY_ID[id];
+    if (playing.has(id)) { stop(id); return; }
+    const c = await audio();
+    const voice = c.createGain(); voice.connect(master);
+    s.play(c, voice, c.currentTime + 0.03, settings[id]);
+    const d = durOf(s);
+    const pad = document.querySelector(`.pad[data-id="${id}"]`);
+    pad.style.setProperty("--d", d + "s"); pad.classList.remove("playing"); void pad.offsetWidth; pad.classList.add("playing");
+    pad.querySelector(".play").setAttribute("aria-pressed", "true");
+    const timer = setTimeout(() => finish(id), d * 1000 + 250);
+    playing.set(id, { voice, timer });
+    if (!counted.has(id)) { counted.add(id); scHit({ e: "sfx_play", sound: id }); } // once per sound per visit
+  }
+  function finish(id) {
+    const p = playing.get(id); if (!p) return;
+    clearTimeout(p.timer); playing.delete(id);
+    const pad = document.querySelector(`.pad[data-id="${id}"]`);
+    pad.classList.remove("playing"); pad.querySelector(".play").setAttribute("aria-pressed", "false");
+    setTimeout(() => { try { p.voice.disconnect(); } catch (e) {} }, 60);
+  }
+  function stop(id) {
+    const p = playing.get(id); if (!p || !ctx) return;
+    p.voice.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+    finish(id);
+  }
+  function stopAll() { [...playing.keys()].forEach(stop); }
+  $("stopAll").onclick = stopAll;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") stopAll(); });
+
+  // ---------- saving as .wav ----------
+  async function save(id, btn) {
+    const s = BY_ID[id], sr = 44100, d = durOf(s);
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) { btn.textContent = "Can't save here"; return; }
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Saving…";
+    try {
+      const off = new OAC(2, Math.ceil(sr * (d + 0.6)), sr);
+      s.play(off, outputChain(off), 0.02, settings[id]);
+      const buf = await off.startRendering();
+      const chans = L.normalize([buf.getChannelData(0), buf.getChannelData(1)], 0.89, sr);
+      const blob = new Blob([L.encodeWav(chans, sr)], { type: "audio/wav" });
+      const extra = id === "doppler" ? `-${settings.doppler.source}-${settings.doppler.mph}mph` : "";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `smart-cubby-${id}${extra}.wav`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      scHit({ e: "sfx_save", sound: id });
+      btn.textContent = "✓ Saved";
+      setTimeout(() => { btn.textContent = label; }, 2000);
+    } catch (e) {
+      btn.textContent = "Couldn't save";
+      setTimeout(() => { btn.textContent = label; }, 2500);
+    } finally { btn.disabled = false; }
+  }
+
+  // ---------- the pads ----------
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function updatePhysics() {
+    const p = settings.doppler, d = L.dopplerShift(p.mph);
+    $("dopSpeed").textContent = p.mph + " mph";
+    const keys = d.semitones;
+    $("dopPhysics").innerHTML = "";
+    const add = (t, b) => { $("dopPhysics").append(t); if (b != null) $("dopPhysics").append(el("b", null, b)); };
+    add("Coming toward you it sounds ", d.upPct.toFixed(1) + "% higher");
+    add("; going away, ", d.downPct.toFixed(1) + "% lower");
+    add(". That's a drop of about ", (Math.round(keys * 2) / 2).toString().replace(".5", "½") + (keys > 1.25 ? " piano keys" : " piano key"));
+    add(". Use headphones to hear it pass from left to right.");
+  }
+  const host = $("groups");
+  for (const [title, cls, ids] of GROUPS) {
+    const g = el("section", "group " + cls), h = el("h2", null, title), grid = el("div", "pads");
+    g.append(h, grid); host.append(g);
+    for (const id of ids) {
+      const s = BY_ID[id];
+      const pad = el("div", "pad" + (id === "doppler" ? " wide" : "")); pad.dataset.id = id;
+      const btn = el("button", "play"); btn.type = "button"; btn.setAttribute("aria-pressed", "false");
+      btn.append(el("b", null, s.name), el("span", null, s.hint));
+      btn.onclick = () => play(id);
+      pad.append(btn);
+      if (id === "doppler") {
+        const ctl = el("div", "doppler-ctl");
+        ctl.innerHTML = `
+          <div class="row">
+            <div class="seg" role="group" aria-label="What goes past">
+              <button type="button" data-src="siren" aria-pressed="true">Siren</button>
+              <button type="button" data-src="car" aria-pressed="false">Car</button>
+            </div>
+            <label for="dopRange" class="speed" id="dopSpeed">60 mph</label>
+            <input type="range" id="dopRange" min="10" max="150" step="5" value="60" aria-label="Speed in miles per hour">
+          </div>
+          <p class="physics" id="dopPhysics"></p>`;
+        pad.append(ctl);
+        ctl.querySelector(".seg").addEventListener("click", (e) => {
+          const b = e.target.closest("button"); if (!b) return;
+          settings.doppler.source = b.dataset.src;
+          ctl.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        });
+        ctl.querySelector("#dopRange").addEventListener("input", (e) => { settings.doppler.mph = +e.target.value; updatePhysics(); });
+      }
+      const foot = el("div", "foot"), sv = el("button", "save", "↓ Save .wav"); sv.type = "button";
+      sv.setAttribute("aria-label", "Save " + s.name + " as a .wav file");
+      sv.onclick = () => save(id, sv);
+      foot.append(sv);
+      const meter = el("div", "meter"); meter.append(el("i"));
+      pad.append(foot, meter);
+      grid.append(pad);
+    }
+  }
+  updatePhysics();
+  // pause sounds when the page is hidden (e.g. switching apps on a phone)
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopAll(); });
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ The code behind [smart-cubby.com](https://smart-cubby.com): free games and study
 - **Flashcards**: make a set (or paste a list or a Quizlet export), quiz yourself, and share it with classmates using a short code.
 - **Name Hat**: draw names for a secret gift swap. Everyone gets a private link that shows only whose name they got.
 - **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific), a chromatic tuner, and an English dictionary with synonyms.
+- **Sound Effects**: 18 sounds, from thunder and sonar to a slide whistle and a sad trombone, plus a Doppler-effect demo with a speed slider. Any sound can be saved as a .wav file for projects.
 
 ## Want to help?
 
@@ -61,6 +62,9 @@ public/                      the website, served as-is
     dict-logic.js            dictionary lookups: base forms (geese -> goose), suggestions, misspellings
     dict/                    the dictionary itself: about 67 files built from WordNet (don't edit by hand)
 scripts/build-dictionary.mjs rebuilds toolbox/dict from WordNet, including the word filter
+  sound-effects/             Sound Effects page
+    sounds.js                the 18 sounds: each is a recipe of tones, noise and filters
+    sfx-logic.js             Doppler physics and saving a sound as a .wav file
     name-hat-logic.js        the rules: cleaning the name list, the draw, packing results into links
   schools/                   hidden sales pages, PDF overview, cabinet photos
     smart-cubby-demo/        faculty portal demo
@@ -72,7 +76,7 @@ netlify/
   functions/stats.mjs        records anonymous usage counts and builds the stats report
   lib/sets-core.mjs          the rules for sets: codes, size limits, edit-code checks
   lib/stats-core.mjs         what gets counted and how the report adds it up
-tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox, dictionary)
+tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox, dictionary, Sound Effects)
 .github/workflows/test.yml   runs `npm test` on every pull request and change to main
 netlify.toml                 tells Netlify to publish public/ and where the server program is
 package.json                 the one add-on the server program needs (@netlify/blobs), and `npm test`
@@ -126,9 +130,16 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 - **Dictionary filter (middle school):** rude and adult words and meanings are removed when the dictionary is built: WordNet's own labels (obscenity, ethnic slur, disparagement, slang), definitions about sex or private body parts, and the open-source LDNOOBW list of offensive words. A few words on that list have innocent meanings, which are kept (ass = donkey, cock = rooster, tit = bird). Sexual orientation and gender identity words are kept for everyone, with neutral definitions. The build refuses to finish if a listed word gets through. To change the filter, edit the top of `scripts/build-dictionary.mjs` and follow the steps written there.
 - **Credits:** WordNet 3.1 © 2011 Princeton University (license in `public/toolbox/dict/WORDNET-LICENSE.txt`). Word filter list: LDNOOBW, CC BY 4.0.
 
+## How Sound Effects works
+
+- There are no recordings. Every sound is made by the browser from tones, noise and filters (Web Audio), so there's nothing to download and no one else's sounds to license. Sounds students save are theirs to use.
+- The same recipe plays a sound and saves it: **Save .wav** renders the sound off-screen, levels it and saves a standard 16-bit .wav file that video and slideshow apps accept.
+- **Doppler effect:** a siren or car drives past at the speed you pick. The pitch, loudness and left-right position follow the real physics (speed of sound 343 m/s), and the page shows how much higher and lower it sounds at that speed.
+- **Adding a sound:** add a recipe to `sounds.js` (the existing ones show the building blocks), put its id in a group at the top of the page script in `sound-effects/index.html`, and add the id to `SOUNDS` in `netlify/lib/stats-core.mjs`. A test checks the two lists match.
+
 ## Usage stats
 
-`smart-cubby.com/stats/` shows visits per day and per page, flashcard sets made, opened and studied (with % right), Map Spotter games per map with average scores, Name Hat draws and links opened, and which Toolbox tools get used. Pick 7 days, 30 days, 90 days or a year.
+`smart-cubby.com/stats/` shows visits per day and per page, flashcard sets made, opened and studied (with % right), Map Spotter games per map with average scores, Name Hat draws and links opened, which Toolbox tools get used, and which sound effects are played and saved. Pick 7 days, 30 days, 90 days or a year.
 
 - **Password:** set in Netlify under **Project configuration → Environment variables**, as `STATS_PASSWORD`. To change it, edit the value there and redeploy (Deploys → Trigger deploy).
 - **What's counted:** only *what* was used: page opened, set made/opened/studied, map game started/finished and its score, Name Hat drawn (with how many people) and a link opened, and a Toolbox tool used (counted once per visit). No names, emails, IP addresses, cookies or device IDs. So the report shows how much the site is used, not how many different people use it.
