@@ -175,8 +175,8 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
     </section>
 
     <section class="panel">
-      <h2>Toolbox</h2>
-      <p class="sub">Visits where each tool was actually used (a flip, a start, an answer), counted once per visit.</p>
+      <h2>Toolbox &amp; Math Tools</h2>
+      <p class="sub">Visits where each tool was actually used (a flip, a start, an answer, a drag), counted once per visit.</p>
       <div class="scroll"><table id="toolTable"></table></div>
     </section>
 
@@ -209,7 +209,7 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
 (() => {
   const $ = (id) => document.getElementById(id);
   const REGIONS = { europe: "Europe", asia: "Asia", africa: "Africa", namerica: "North America", samerica: "South America", oceania: "Australia & Oceania", usa: "United States", manhattan: "Manhattan", "manhattan-landmarks": "Manhattan Landmarks" };
-  const PAGES = [["home", "Homepage"], ["flashcards", "Flashcards"], ["map-spotter", "Map Spotter"], ["name-hat", "Name Hat"], ["toolbox", "Toolbox"], ["sound-effects", "Sound Effects"]];
+  const PAGES = [["home", "Homepage"], ["flashcards", "Flashcards"], ["map-spotter", "Map Spotter"], ["name-hat", "Name Hat"], ["toolbox", "Toolbox"], ["sound-effects", "Sound Effects"], ["math-tools", "Math Tools"]];
   const dayTotal = (x) => PAGES.reduce((a, [k]) => a + (x[k] || 0), 0);
   const nf = new Intl.NumberFormat("en-US");
   const n = (v) => nf.format(v || 0);
@@ -285,8 +285,8 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
 
     drawChart(d.daily);
 
-    table($("dailyTable"), [["Day"], ["Homepage", 1], ["Flashcards", 1], ["Map Spotter", 1], ["Name Hat", 1], ["Toolbox", 1], ["Sounds", 1], ["Total", 1]],
-      d.daily.slice().reverse().map((x) => [fmtDay(x.date, { weekday: "short", month: "short", day: "numeric" }), n(x.home), n(x.flashcards), n(x["map-spotter"]), n(x["name-hat"]), n(x.toolbox || 0), n(x["sound-effects"] || 0), n(dayTotal(x))]),
+    table($("dailyTable"), [["Day"], ["Homepage", 1], ["Flashcards", 1], ["Map Spotter", 1], ["Name Hat", 1], ["Toolbox", 1], ["Sounds", 1], ["Math", 1], ["Total", 1]],
+      d.daily.slice().reverse().map((x) => [fmtDay(x.date, { weekday: "short", month: "short", day: "numeric" }), n(x.home), n(x.flashcards), n(x["map-spotter"]), n(x["name-hat"]), n(x.toolbox || 0), n(x["sound-effects"] || 0), n(x["math-tools"] || 0), n(dayTotal(x))]),
       "No days in range.");
 
     table($("pagesTable"), [["Page"], ["Visits", 1], ["Share", 1]],
@@ -301,8 +301,11 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
     const sfxRows = Object.entries(d.sfx || {}).sort((a, b) => b[1].plays - a[1].plays || b[1].saves - a[1].saves).map(([k, v]) => [sfxNames[k] || k, n(v.plays), n(v.saves)]);
     table($("sfxTable"), [["Sound"], ["Played", 1], ["Saved", 1]], sfxRows, "No sounds played yet.");
     const tb = d.toolbox || {};
+    const mtNames = { "unit-circle": "Unit circle" };
     const tbRows = [["coin", "Coin flip"], ["metronome", "Metronome"], ["calculator", "Calculator"], ["tuner", "Tuner"], ["dictionary", "Dictionary"]].map(([k, label]) => [label, n(tb[k] || 0)]);
-    table($("toolTable"), [["Tool"], ["Used", 1]], tbRows.some((r) => r[1] !== "0") ? tbRows : [], "No tools used yet.");
+    const mtRows = Object.entries(mtNames).map(([k, label]) => ["Math Tools: " + label, n((d.mathTools || {})[k] || 0)]);
+    const allTools = tbRows.concat(mtRows);
+    table($("toolTable"), [["Tool"], ["Used", 1]], allTools.some((r) => r[1] !== "0") ? allTools : [], "No tools used yet.");
     const nh = d.nameHat || { draws: 0, people: 0, reveals: 0 };
     table($("hatTable"), [["Hats drawn", 1], ["People in them", 1], ["Average size", 1], ["Links opened", 1]],
       nh.draws || nh.reveals ? [[n(nh.draws), n(nh.people), nh.draws ? n(Math.round(nh.people / nh.draws)) : "–", n(nh.reveals)]] : [],
@@ -353,7 +356,7 @@ details summary { cursor: pointer; font-weight: 800; color: var(--muted); font-s
       svg.querySelectorAll(".bar").forEach((b) => b.classList.toggle("dim", +b.dataset.i !== i));
       tip.innerHTML = "";
       const head = document.createElement("div"); head.innerHTML = `<b>${n(tot[i])}</b> visits · ${fmtDay(x.date, { weekday: "short", month: "short", day: "numeric" })}`;
-      const body = document.createElement("div"); body.textContent = `Home ${n(x.home)} · Flashcards ${n(x.flashcards)} · Map ${n(x["map-spotter"])} · Name Hat ${n(x["name-hat"])} · Toolbox ${n(x.toolbox || 0)} · Sounds ${n(x["sound-effects"] || 0)}`;
+      const body = document.createElement("div"); body.textContent = `Home ${n(x.home)} · Flashcards ${n(x.flashcards)} · Map ${n(x["map-spotter"])} · Name Hat ${n(x["name-hat"])} · Toolbox ${n(x.toolbox || 0)} · Sounds ${n(x["sound-effects"] || 0)} · Math ${n(x["math-tools"] || 0)}`;
       tip.append(head, body);
       const px = ((m.l + i * bw + bw / 2) / W) * wrap.clientWidth;
       tip.style.left = Math.min(Math.max(px, 110), wrap.clientWidth - 110) + "px";

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Tools · Smart Cubby</title>
+<meta name="description" content="Interactive math tools for students. Drag a point around the unit circle and watch the angle, x, y, sine and cosine change. Free, no ads, no sign ups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: graph paper. The circle and the waves sit side by side at the same height so the point's height carries straight across to the sine wave. cos = teal (sideways, x), sin = coral (up-down, y). */
+:root {
+  --sky: #eef2f7;
+  --panel: #ffffff;
+  --ink: #232a3a;
+  --muted: #5d6679;
+  --line: #d9dfe9;
+  --grid: #e8edf4;
+  --feather-light: #c9cfdb;
+  --teal: #1f8a83;
+  --violet: #7651a8;
+  --coral: #d9604a;
+  --on-accent: #ffffff;
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748; --grid: #252d3c; --feather-light: #4a5468;
+    --teal: #3cc0b6; --violet: #a98ad6; --coral: #f07a64; --on-accent: #10151f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748; --grid: #252d3c; --feather-light: #4a5468;
+  --teal: #3cc0b6; --violet: #a98ad6; --coral: #f07a64; --on-accent: #10151f;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2 { font-family: var(--f-display); margin: 0; line-height: 1.05; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 24px 64px; display: flex; flex-direction: column; gap: 20px; }
+.home-link { color: var(--muted); font-weight: 800; font-size: 14px; text-decoration: none; align-self: flex-start; }
+.home-link:hover { color: var(--ink); }
+.title { display: flex; align-items: center; gap: 14px; }
+.title svg { width: 54px; height: 54px; flex: none; }
+.title h1 { font-size: clamp(38px, 7vw, 56px); font-weight: 800; }
+
+.panel { background: var(--panel); border: 2px solid var(--ink); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 6px 6px 0 var(--feather-light); min-width: 0; }
+.panel h2 { font-size: 28px; font-weight: 800; }
+.hint { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* the two drawings, same height */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 0; align-items: stretch; }
+.stage svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+#circleBox { aspect-ratio: 1 / 1; max-width: 100%; }
+#waveBox { min-height: 0; }
+svg text { font-family: var(--f-body); fill: var(--muted); font-size: 12px; font-weight: 700; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1.2; opacity: .7; }
+svg .unit { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .radius { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+svg .cos { stroke: var(--teal); stroke-width: 5; stroke-linecap: round; }
+svg .sin { stroke: var(--coral); stroke-width: 5; stroke-linecap: round; }
+svg .arc { fill: none; stroke: var(--violet); stroke-width: 2.5; }
+svg .arcfill { fill: var(--violet); opacity: .12; }
+svg .connector { stroke: var(--coral); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: .8; }
+svg .special { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; cursor: pointer; }
+svg .special.on { fill: var(--violet); stroke: var(--violet); }
+svg .handle-hit { fill: transparent; cursor: grab; }
+svg .handle { fill: var(--violet); stroke: var(--panel); stroke-width: 3; }
+svg .handle-ring { fill: none; stroke: var(--violet); stroke-width: 2; opacity: .35; }
+#circleSvg:focus { outline: none; }
+#circleSvg:focus-visible .handle-ring { opacity: 1; stroke-width: 3; }
+svg .curve-full-sin { fill: none; stroke: var(--coral); stroke-width: 2; opacity: .28; }
+svg .curve-full-cos { fill: none; stroke: var(--teal); stroke-width: 2; opacity: .28; }
+svg .curve-sin { fill: none; stroke: var(--coral); stroke-width: 3.5; stroke-linejoin: round; }
+svg .curve-cos { fill: none; stroke: var(--teal); stroke-width: 3.5; stroke-linejoin: round; }
+svg .marker { stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 4 4; }
+svg .dot-sin { fill: var(--coral); stroke: var(--panel); stroke-width: 2; }
+svg .dot-cos { fill: var(--teal); stroke: var(--panel); stroke-width: 2; }
+svg .lbl { fill: var(--ink); font-size: 14px; font-weight: 800; }
+svg .theta { fill: var(--violet); font-size: 15px; font-weight: 800; }
+
+/* readouts */
+.readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.read { background: var(--sky); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; border-top: 5px solid var(--c, var(--line)); }
+.read .k { font-size: 13px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+.read .exact { font-family: var(--f-num); font-weight: 700; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.read .approx { font-family: var(--f-num); font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.read.angle { --c: var(--violet); }
+.read.cosr { --c: var(--teal); }
+.read.sinr { --c: var(--coral); }
+.read.pt { --c: var(--ink); }
+.special-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--violet); }
+
+.controls { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; background: var(--sky); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.field { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+.field input[type="number"] { width: 7.5ch; padding: 6px 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--sky); font-family: var(--f-num); }
+.field input[type="number"]:focus { border-color: var(--violet); outline: none; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.check input { width: 18px; height: 18px; accent-color: var(--violet); }
+.btn { border: 2px solid var(--ink); border-radius: 12px; padding: 7px 16px; font-weight: 800; background: var(--panel); box-shadow: 3px 3px 0 var(--ink); }
+.btn[aria-pressed="true"] { background: var(--violet); color: var(--on-accent); }
+.legend { display: flex; gap: 16px; font-size: 14px; font-weight: 800; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
+.soon { color: var(--muted); font-size: 15px; margin: 0; }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #waveBox { aspect-ratio: 2 / 1; }
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel { padding: 14px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="home-link" href="/">&larr; Smart Cubby</a>
+  <div class="title">
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="30" cy="30" r="22" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M4 30 H56 M30 4 V56" stroke="var(--muted)" stroke-width="1.5"/>
+      <path d="M30 30 L45.6 14.4" stroke="var(--violet)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M30 30 H45.6" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M45.6 30 V14.4" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="45.6" cy="14.4" r="4" fill="var(--violet)"/>
+    </svg>
+    <h1>Math Tools</h1>
+  </div>
+
+  <section class="panel" id="unit-circle" aria-labelledby="ucTitle">
+    <h2 id="ucTitle">Unit circle</h2>
+    <p class="hint">Drag the purple point around the circle, or tap anywhere on it. The point is always 1 away from the center, so its <b>x</b> is cos θ and its <b>y</b> is sin θ.</p>
+
+    <div class="stage" id="stage">
+      <div id="circleBox">
+        <svg id="circleSvg" tabindex="0" role="slider" aria-label="Angle θ" aria-valuemin="0" aria-valuemax="359" aria-valuenow="30"></svg>
+      </div>
+      <div id="waveBox"><svg id="waveSvg" role="img" aria-label="Graph of sine and cosine from 0 to 360 degrees, traced up to the current angle"></svg></div>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--teal)"></i>cos θ (x)</span>
+      <span><i style="background:var(--coral)"></i>sin θ (y)</span>
+      <span><i style="background:var(--violet)"></i>angle θ</span>
+    </div>
+
+    <div class="readouts" aria-live="polite">
+      <div class="read angle"><span class="k">angle θ <span class="special-tag" id="specialTag"></span></span><span class="exact" id="rAngle">30°</span><span class="approx" id="rAngle2"></span></div>
+      <div class="read cosr"><span class="k">x = cos θ</span><span class="exact" id="rCos">√3/2</span><span class="approx" id="rCos2"></span></div>
+      <div class="read sinr"><span class="k">y = sin θ</span><span class="exact" id="rSin">1/2</span><span class="approx" id="rSin2"></span></div>
+      <div class="read pt"><span class="k">point (x, y)</span><span class="exact" id="rPt" style="font-size:clamp(17px,2.4vw,22px)">(0.866, 0.500)</span><span class="approx" id="rQuad"></span></div>
+    </div>
+
+    <div class="controls">
+      <div class="seg" id="units" role="group" aria-label="Angle units">
+        <button type="button" data-u="deg" aria-pressed="true">Degrees</button>
+        <button type="button" data-u="rad" aria-pressed="false">Radians</button>
+      </div>
+      <label class="field" for="angleInput">Go to <input type="number" id="angleInput" step="1" value="30"> <span id="angleUnit">°</span></label>
+      <label class="check"><input type="checkbox" id="snapOn" checked> Snap to special angles</label>
+      <button class="btn" type="button" id="spinBtn" aria-pressed="false">Spin</button>
+    </div>
+    <p class="hint">Keyboard: click the circle, then use ← → (1° at a time) or Shift + ← → (15°). The small dots are the special angles; tap one to jump there.</p>
+  </section>
+
+  <p class="soon">More math tools are on the way.</p>
+</main>
+
+<script>
+/* Anonymous usage counts: what was used, never who. No cookies, no IDs. */
+window.scHit = function (d) {
+  try { if (localStorage.getItem("smartcubby.nocount") === "1") return; } catch (e) {}
+  try {
+    var b = JSON.stringify(d);
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([b], { type: "application/json" }))) return;
+    fetch("/api/hit", { method: "POST", body: b, keepalive: true, headers: { "content-type": "application/json" } }).catch(function () {});
+  } catch (e) {}
+};
+scHit({ e: "view", p: "math-tools" });
+</script>
+<script src="/math-tools/math-logic.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const M = window.MathLogic;
+  const NS = "http://www.w3.org/2000/svg";
+  let theta = 30;          // degrees, 0 to 360
+  let units = "deg";
+  let used = false;
+  const markUsed = () => { if (!used) { used = true; scHit({ e: "mt_use", tool: "unit-circle" }); } };
+  const rad = (d) => d * Math.PI / 180;
+
+  function svgEl(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.append(e);
+    return e;
+  }
+  const angleLabel = (d) => units === "deg" ? Math.round(d) + "°" : M.radiansText(d);
+
+  // ---------- geometry shared by both drawings ----------
+  // Both drawings use the same vertical scale, so y = 1 is the same height in each.
+  let geo = null;
+  function layout() {
+    const cb = $("circleBox").getBoundingClientRect(), wb = $("waveBox").getBoundingClientRect();
+    const size = cb.width;
+    const r = size * 0.36;               // radius of the unit circle in pixels
+    const sideBySide = Math.abs(cb.top - wb.top) < 4;
+    const wh = sideBySide ? size : wb.height, ww = wb.width;
+    geo = { size, r, cx: size / 2, cy: size / 2, ww, wh, sideBySide,
+      wy0: sideBySide ? size / 2 : wh * 0.44, wr: sideBySide ? r : wh * 0.34,
+      wx0: 34, wx1: ww - 14 };
+    $("circleSvg").setAttribute("viewBox", `0 0 ${size} ${size}`);
+    $("waveSvg").setAttribute("viewBox", `0 0 ${ww} ${wh}`);
+    if (sideBySide) $("waveBox").style.height = size + "px"; else $("waveBox").style.height = "";
+    drawStatic();
+    update();
+  }
+
+  // ---------- the parts that don't move ----------
+  let C = {}, W = {};
+  function drawStatic() {
+    const cs = $("circleSvg"), ws = $("waveSvg");
+    cs.textContent = ""; ws.textContent = "";
+    const { size, r, cx, cy } = geo;
+    // grid in tenths of the radius... kept light; axes; the circle
+    for (let k = -1; k <= 1; k += 0.5) {
+      svgEl("line", { class: "grid", x1: cx + k * r, y1: cy - r * 1.25, x2: cx + k * r, y2: cy + r * 1.25 }, cs);
+      svgEl("line", { class: "grid", x1: cx - r * 1.25, y1: cy + k * r, x2: cx + r * 1.25, y2: cy + k * r }, cs);
+    }
+    svgEl("line", { class: "axis", x1: cx - r * 1.32, y1: cy, x2: cx + r * 1.32, y2: cy }, cs);
+    svgEl("line", { class: "axis", x1: cx, y1: cy - r * 1.32, x2: cx, y2: cy + r * 1.32 }, cs);
+    svgEl("text", { x: cx + r * 1.32 - 2, y: cy - 6, "text-anchor": "end" }, cs, "x");
+    svgEl("text", { x: cx + 6, y: cy - r * 1.32 + 10 }, cs, "y");
+    // axis numbers sit just inside the circle, clear of the angle labels outside it
+    svgEl("text", { x: cx + r - 5, y: cy + 15, "text-anchor": "end" }, cs, "1");
+    svgEl("text", { x: cx - r + 5, y: cy + 15 }, cs, "−1");
+    svgEl("text", { x: cx + 6, y: cy - r + 16 }, cs, "1");
+    svgEl("text", { x: cx + 6, y: cy + r - 8 }, cs, "−1");
+    svgEl("circle", { class: "unit", cx, cy, r }, cs);
+    C.arcFill = svgEl("path", { class: "arcfill" }, cs);
+    C.arc = svgEl("path", { class: "arc" }, cs);
+    C.connector = svgEl("line", { class: "connector" }, cs);
+    C.cos = svgEl("line", { class: "cos" }, cs);
+    C.sin = svgEl("line", { class: "sin" }, cs);
+    C.radius = svgEl("line", { class: "radius", x1: cx, y1: cy }, cs);
+    C.theta = svgEl("text", { class: "theta" }, cs, "θ");
+    C.cosLbl = svgEl("text", { class: "lbl", "text-anchor": "middle" }, cs, "cos θ");
+    C.sinLbl = svgEl("text", { class: "lbl" }, cs, "sin θ");
+    // special angles: small dots with labels around the outside
+    C.specials = [];
+    const showLabels = size > 300;
+    for (const d of M.SPECIAL) {
+      const x = cx + r * Math.cos(rad(d)), y = cy - r * Math.sin(rad(d));
+      const dot = svgEl("circle", { class: "special", cx: x, cy: y, r: 4.5 }, cs);
+      dot.addEventListener("pointerdown", (e) => { e.stopPropagation(); stopSpin(); setTheta(d); markUsed(); });
+      let lbl = null;
+      if (showLabels) {
+        const lx = cx + r * 1.17 * Math.cos(rad(d)), ly = cy - r * 1.17 * Math.sin(rad(d)) + 4;
+        lbl = svgEl("text", { x: lx, y: ly, "text-anchor": "middle", style: "font-size:11px" }, cs, angleLabel(d));
+      }
+      C.specials.push({ d, dot, lbl });
+    }
+    C.ring = svgEl("circle", { class: "handle-ring", r: 15 }, cs);
+    C.handle = svgEl("circle", { class: "handle", r: 9 }, cs);
+    C.hit = svgEl("circle", { class: "handle-hit", r: 24 }, cs);
+
+    // ---- waves ----
+    const { ww, wh, wy0, wr, wx0, wx1 } = geo;
+    const X = (d) => wx0 + (d / 360) * (wx1 - wx0), Y = (v) => wy0 - v * wr;
+    W.X = X; W.Y = Y;
+    for (const v of [-1, -0.5, 0.5, 1]) svgEl("line", { class: "grid", x1: wx0, y1: Y(v), x2: wx1, y2: Y(v) }, ws);
+    for (let d = 90; d <= 360; d += 90) svgEl("line", { class: "grid", x1: X(d), y1: Y(1.15), x2: X(d), y2: Y(-1.15) }, ws);
+    svgEl("line", { class: "axis", x1: wx0, y1: wy0, x2: wx1, y2: wy0 }, ws);
+    svgEl("line", { class: "axis", x1: wx0, y1: Y(1.2), x2: wx0, y2: Y(-1.2) }, ws);
+    svgEl("text", { x: wx0 - 6, y: Y(1) + 4, "text-anchor": "end" }, ws, "1");
+    svgEl("text", { x: wx0 - 6, y: Y(-1) + 4, "text-anchor": "end" }, ws, "−1");
+    svgEl("text", { x: wx0 - 6, y: wy0 + 4, "text-anchor": "end" }, ws, "0");
+    W.ticks = [];
+    for (let d = 90; d <= 360; d += 90) W.ticks.push([d, svgEl("text", { x: Math.min(X(d), wx1 - 12), y: Math.min(wh - 4, Y(-1.15) + 14), "text-anchor": "middle" }, ws, angleLabel(d))]);
+    const path = (f, to) => { let s = ""; for (let d = 0; d <= to + 1e-9; d += 2) s += (s ? "L" : "M") + X(d).toFixed(1) + " " + Y(f(rad(d))).toFixed(1); return s; };
+    W.path = path;
+    svgEl("path", { class: "curve-full-cos", d: path(Math.cos, 360) }, ws);
+    svgEl("path", { class: "curve-full-sin", d: path(Math.sin, 360) }, ws);
+    W.cos = svgEl("path", { class: "curve-cos" }, ws);
+    W.sin = svgEl("path", { class: "curve-sin" }, ws);
+    W.connector = svgEl("line", { class: "connector" }, ws);
+    W.marker = svgEl("line", { class: "marker" }, ws);
+    W.dotCos = svgEl("circle", { class: "dot-cos", r: 6 }, ws);
+    W.dotSin = svgEl("circle", { class: "dot-sin", r: 6 }, ws);
+    // direct labels at the end of each wave
+    svgEl("text", { x: X(360) - 4, y: Y(Math.sin(rad(360))) - 8, "text-anchor": "end", class: "lbl", style: "fill:var(--coral)" }, ws, "sin");
+    svgEl("text", { x: X(360) - 4, y: Y(1) - 8, "text-anchor": "end", class: "lbl", style: "fill:var(--teal)" }, ws, "cos");
+  }
+
+  // ---------- the parts that move ----------
+  function update() {
+    if (!geo) return;
+    const { r, cx, cy, sideBySide, size } = geo;
+    const c = Math.cos(rad(theta)), s = Math.sin(rad(theta));
+    const px = cx + r * c, py = cy - r * s;
+    // circle
+    C.radius.setAttribute("x2", px); C.radius.setAttribute("y2", py);
+    C.cos.setAttribute("x1", cx); C.cos.setAttribute("y1", cy); C.cos.setAttribute("x2", px); C.cos.setAttribute("y2", cy);
+    C.sin.setAttribute("x1", px); C.sin.setAttribute("y1", cy); C.sin.setAttribute("x2", px); C.sin.setAttribute("y2", py);
+    for (const el of [C.handle, C.ring, C.hit]) { el.setAttribute("cx", px); el.setAttribute("cy", py); }
+    const ar = r * 0.22, large = theta > 180 ? 1 : 0;
+    const ax = cx + ar * c, ay = cy - ar * s;
+    const arcD = theta < 0.01 ? "" : `M${cx + ar} ${cy} A${ar} ${ar} 0 ${large} 0 ${ax} ${ay}`;
+    C.arc.setAttribute("d", arcD);
+    C.arcFill.setAttribute("d", arcD ? `M${cx} ${cy} L${cx + ar} ${cy} A${ar} ${ar} 0 ${large} 0 ${ax} ${ay} Z` : "");
+    const mid = rad(theta / 2), tr = ar + 14;
+    C.theta.setAttribute("x", cx + tr * Math.cos(mid) - 5); C.theta.setAttribute("y", cy - tr * Math.sin(mid) + 5);
+    C.theta.style.display = theta > 12 ? "" : "none";
+    // leg labels, kept outside the triangle
+    C.cosLbl.setAttribute("x", (cx + px) / 2); C.cosLbl.setAttribute("y", cy + (s >= 0 ? 18 : -9));
+    C.cosLbl.style.display = Math.abs(c) > 0.28 ? "" : "none";
+    C.sinLbl.setAttribute("x", px + (c >= 0 ? 8 : -8)); C.sinLbl.setAttribute("y", (cy + py) / 2 + 4);
+    C.sinLbl.setAttribute("text-anchor", c >= 0 ? "start" : "end");
+    C.sinLbl.style.display = Math.abs(s) > 0.28 ? "" : "none";
+    const sp = M.exact(theta) ? Math.round(theta) % 360 : null;
+    for (const o of C.specials) o.dot.classList.toggle("on", o.d === sp);
+    // waves
+    const X = W.X, Y = W.Y;
+    W.cos.setAttribute("d", W.path(Math.cos, theta)); W.sin.setAttribute("d", W.path(Math.sin, theta));
+    const mx = X(theta);
+    W.marker.setAttribute("x1", mx); W.marker.setAttribute("x2", mx); W.marker.setAttribute("y1", Y(1.15)); W.marker.setAttribute("y2", Y(-1.15));
+    W.dotCos.setAttribute("cx", mx); W.dotCos.setAttribute("cy", Y(c));
+    W.dotSin.setAttribute("cx", mx); W.dotSin.setAttribute("cy", Y(s));
+    // the dashed line that carries the point's height across to the sine wave
+    if (sideBySide) {
+      C.connector.setAttribute("x1", px); C.connector.setAttribute("y1", py); C.connector.setAttribute("x2", size); C.connector.setAttribute("y2", py);
+      W.connector.setAttribute("x1", 0); W.connector.setAttribute("y1", Y(s)); W.connector.setAttribute("x2", mx); W.connector.setAttribute("y2", Y(s));
+      C.connector.style.display = W.connector.style.display = "";
+    } else C.connector.style.display = W.connector.style.display = "none";
+    // readouts
+    const ex = M.exact(theta);
+    const deg = Math.round(theta * 10) / 10;
+    if (units === "deg") {
+      $("rAngle").textContent = (Number.isInteger(deg) ? deg : deg.toFixed(1)) + "°";
+      $("rAngle2").textContent = "= " + M.radiansText(theta) + (M.radiansText(theta).includes("π") ? " radians" : " rad");
+    } else {
+      const rt = M.radiansText(theta);
+      $("rAngle").textContent = rt.includes("π") || rt === "0" ? rt : (rad(theta)).toFixed(3);
+      $("rAngle2").textContent = "= " + (Number.isInteger(deg) ? deg : deg.toFixed(1)) + "°";
+    }
+    $("specialTag").textContent = ex ? "special angle" : "";
+    $("rCos").textContent = ex ? ex.cos : M.dec(c);
+    $("rSin").textContent = ex ? ex.sin : M.dec(s);
+    $("rCos2").textContent = ex && !/^−?[01]$/.test(ex.cos) ? "≈ " + M.dec(c) : "";
+    $("rSin2").textContent = ex && !/^−?[01]$/.test(ex.sin) ? "≈ " + M.dec(s) : "";
+    $("rPt").textContent = `(${M.dec(c)}, ${M.dec(s)})`;
+    const quad = ex && Math.round(theta) % 90 === 0 ? "on an axis" : theta < 90 ? "quadrant I" : theta < 180 ? "quadrant II" : theta < 270 ? "quadrant III" : "quadrant IV";
+    $("rQuad").textContent = quad;
+    // input + accessibility
+    if (document.activeElement !== $("angleInput")) $("angleInput").value = units === "deg" ? Math.round(theta) : rad(theta).toFixed(3);
+    const svg = $("circleSvg");
+    svg.setAttribute("aria-valuenow", Math.round(theta));
+    svg.setAttribute("aria-valuetext", `${Math.round(theta)} degrees. cos θ ${ex ? ex.cos.replace("−", "minus ") : M.dec(c)}, sin θ ${ex ? ex.sin.replace("−", "minus ") : M.dec(s)}`);
+  }
+
+  function setTheta(d) { theta = M.wrap(d); update(); }
+
+  // ---------- dragging ----------
+  let dragging = false;
+  function fromPointer(e) {
+    const svg = $("circleSvg"), box = svg.getBoundingClientRect();
+    const x = (e.clientX - box.left) * (geo.size / box.width) - geo.cx, y = geo.cy - (e.clientY - box.top) * (geo.size / box.height);
+    if (Math.hypot(x, y) < 3) return;
+    let d = M.angleOf(x, y);
+    if ($("snapOn").checked) { const s = M.snap(d, 3); if (s != null) d = s; }
+    setTheta(d);
+  }
+  $("circleSvg").addEventListener("pointerdown", (e) => {
+    stopSpin(); dragging = true; markUsed();
+    $("circleSvg").setPointerCapture(e.pointerId); fromPointer(e); e.preventDefault();
+  });
+  $("circleSvg").addEventListener("pointermove", (e) => { if (dragging) fromPointer(e); });
+  const endDrag = () => { dragging = false; };
+  $("circleSvg").addEventListener("pointerup", endDrag);
+  $("circleSvg").addEventListener("pointercancel", endDrag);
+  $("circleSvg").addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 15 : 1;
+    let d = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") d = theta + step;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") d = theta - step;
+    else if (e.key === "PageUp") d = theta + 15; else if (e.key === "PageDown") d = theta - 15;
+    else if (e.key === "Home") d = 0;
+    if (d == null) return;
+    e.preventDefault(); stopSpin(); markUsed();
+    setTheta(Math.round(d));
+  });
+
+  // ---------- controls ----------
+  $("units").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    units = b.dataset.u;
+    [...$("units").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("angleUnit").textContent = units === "deg" ? "°" : "rad";
+    $("angleInput").step = units === "deg" ? "1" : "0.01";
+    for (const o of C.specials) if (o.lbl) o.lbl.textContent = angleLabel(o.d);
+    for (const [d, t] of W.ticks) t.textContent = angleLabel(d);
+    update();
+  });
+  $("angleInput").addEventListener("change", (e) => {
+    const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return;
+    stopSpin(); markUsed();
+    let d = units === "deg" ? v : v * 180 / Math.PI;
+    const near = M.snap(d, units === "deg" ? 0.001 : 0.05); // typing 3.1416 for π lands on 180°
+    setTheta(near != null ? near : d);
+  });
+
+  let spinRaf = 0, last = 0;
+  function spinFrame(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    setTheta(theta + 60 * dt); // 60° a second: one full turn in 6 seconds
+    spinRaf = requestAnimationFrame(spinFrame);
+  }
+  function stopSpin() { if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; last = 0; $("spinBtn").setAttribute("aria-pressed", "false"); $("spinBtn").textContent = "Spin"; } }
+  $("spinBtn").onclick = () => {
+    if (spinRaf) { stopSpin(); return; }
+    markUsed(); $("spinBtn").setAttribute("aria-pressed", "true"); $("spinBtn").textContent = "Stop";
+    spinRaf = requestAnimationFrame(spinFrame);
+  };
+
+  new ResizeObserver(() => layout()).observe($("stage"));
+  layout();
+})();
+</script>
+</body>
+</html>

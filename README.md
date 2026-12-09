@@ -6,6 +6,7 @@ The code behind [smart-cubby.com](https://smart-cubby.com): free games and study
 - **Flashcards**: make a set (or paste a list or a Quizlet export), quiz yourself, and share it with classmates using a short code.
 - **Name Hat**: draw names for a secret gift swap. Everyone gets a private link that shows only whose name they got.
 - **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific), a chromatic tuner, and an English dictionary with synonyms.
+- **Math Tools**: a unit circle you can drag around, with the angle, x = cos θ and y = sin θ, exact values like √3/2 at special angles, and sine and cosine waves that trace as you go.
 - **Sound Effects**: 18 sounds, from thunder and sonar to a slide whistle and a sad trombone, plus a Doppler-effect demo with a speed slider. Any sound can be saved as a .wav file for projects.
 
 ## Want to help?
@@ -62,6 +63,8 @@ public/                      the website, served as-is
     dict-logic.js            dictionary lookups: base forms (geese -> goose), suggestions, misspellings
     dict/                    the dictionary itself: about 67 files built from WordNet (don't edit by hand)
 scripts/build-dictionary.mjs rebuilds toolbox/dict from WordNet, including the word filter
+  math-tools/                Math Tools page (the unit circle so far)
+    math-logic.js            angles, radians as fractions of π, exact sine/cosine at special angles
   sound-effects/             Sound Effects page
     sounds.js                the 18 sounds: each is a recipe of tones, noise and filters
     sfx-logic.js             Doppler physics and saving a sound as a .wav file
@@ -76,7 +79,7 @@ netlify/
   functions/stats.mjs        records anonymous usage counts and builds the stats report
   lib/sets-core.mjs          the rules for sets: codes, size limits, edit-code checks
   lib/stats-core.mjs         what gets counted and how the report adds it up
-tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox, dictionary, Sound Effects)
+tests/                       automatic checks, run with `npm test` (Map Spotter, every map file, Name Hat, Toolbox, dictionary, Sound Effects, Math Tools)
 .github/workflows/test.yml   runs `npm test` on every pull request and change to main
 netlify.toml                 tells Netlify to publish public/ and where the server program is
 package.json                 the one add-on the server program needs (@netlify/blobs), and `npm test`
@@ -130,6 +133,12 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 - **Dictionary filter (middle school):** rude and adult words and meanings are removed when the dictionary is built: WordNet's own labels (obscenity, ethnic slur, disparagement, slang), definitions about sex or private body parts, and the open-source LDNOOBW list of offensive words. A few words on that list have innocent meanings, which are kept (ass = donkey, cock = rooster, tit = bird). Sexual orientation and gender identity words are kept for everyone, with neutral definitions. The build refuses to finish if a listed word gets through. To change the filter, edit the top of `scripts/build-dictionary.mjs` and follow the steps written there.
 - **Credits:** WordNet 3.1 © 2011 Princeton University (license in `public/toolbox/dict/WORDNET-LICENSE.txt`). Word filter list: LDNOOBW, CC BY 4.0.
 
+## How Math Tools works
+
+- Each tool is a section on `public/math-tools/index.html`, drawn with SVG by the page's script. The unit circle and the waves share one vertical scale, so on wide screens a dashed line carries the point's height straight across to the sine wave.
+- Exact values are worked out from the reference angle and the quadrant's signs, and tests check every one against the real sine and cosine.
+- **Adding a tool:** add a section to the page, add its id to `MATH_TOOLS` in `netlify/lib/stats-core.mjs`, and add its name to `mtNames` in `public/stats/index.html`.
+
 ## How Sound Effects works
 
 - There are no recordings. Every sound is made by the browser from tones, noise and filters (Web Audio), so there's nothing to download and no one else's sounds to license. Sounds students save are theirs to use.
@@ -139,7 +148,7 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 
 ## Usage stats
 
-`smart-cubby.com/stats/` shows visits per day and per page, flashcard sets made, opened and studied (with % right), Map Spotter games per map with average scores, Name Hat draws and links opened, which Toolbox tools get used, and which sound effects are played and saved. Pick 7 days, 30 days, 90 days or a year.
+`smart-cubby.com/stats/` shows visits per day and per page, flashcard sets made, opened and studied (with % right), Map Spotter games per map with average scores, Name Hat draws and links opened, which Toolbox tools get used, and which sound effects are played and saved, and Math Tools use. Pick 7 days, 30 days, 90 days or a year.
 
 - **Password:** set in Netlify under **Project configuration → Environment variables**, as `STATS_PASSWORD`. To change it, edit the value there and redeploy (Deploys → Trigger deploy).
 - **What's counted:** only *what* was used: page opened, set made/opened/studied, map game started/finished and its score, Name Hat drawn (with how many people) and a link opened, and a Toolbox tool used (counted once per visit). No names, emails, IP addresses, cookies or device IDs. So the report shows how much the site is used, not how many different people use it.
