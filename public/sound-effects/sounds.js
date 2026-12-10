@@ -63,6 +63,32 @@
     n.start(t); n.stop(t + 0.2); o.start(t); o.stop(t + 0.1);
   }
 
+  // A sound worked out sample by sample (for voices and machines that oscillators can't fake well).
+  // fill(fs, n) returns a Float32Array; it's levelled to `level` and played from a buffer.
+  function samples(ctx, out, t, level, fill) {
+    const fs = ctx.sampleRate, x = fill(fs);
+    let peak = 0; for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+    const buf = ctx.createBuffer(1, x.length, fs), d = buf.getChannelData(0);
+    for (let i = 0; i < x.length; i++) d[i] = (x[i] / (peak || 1)) * level;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(out); src.start(t);
+    return src;
+  }
+  // A resonance (like one of the mouth's or a horn's), run over the samples in place.
+  // freq and bw can be numbers or functions of time in seconds.
+  function resonate(x, fs, freq, bw) {
+    let y1 = 0, y2 = 0, b1 = 0, b2 = 0, a0 = 0;
+    const fF = typeof freq === "function" ? freq : () => freq, fB = typeof bw === "function" ? bw : () => bw;
+    for (let i = 0; i < x.length; i++) {
+      if (i % 32 === 0) { const F = fF(i / fs), r = Math.exp(-Math.PI * fB(i / fs) / fs); b1 = 2 * r * Math.cos(2 * Math.PI * F / fs); b2 = -r * r; a0 = (1 - r) * 2 * Math.sin(Math.min(Math.PI / 2, 2 * Math.PI * F / fs)); } // a0: about the same peak loudness at any note
+      const y = a0 * x[i] + b1 * y1 + b2 * y2; y2 = y1; y1 = y; x[i] = y;
+    }
+    return x;
+  }
+  // slowly wandering random value around 0 (for the tiny wobbles in real voices and motors)
+  function drift(rate, fs) { let v = 0, target = 0, k = 0; const step = Math.round(fs / rate); return () => { if (k++ % step === 0) target = R() * 2 - 1; v += (target - v) * (rate * 3 / fs); return v; }; }
+  // piecewise-linear curve through [time, value] points
+  function curve(pts) { return (tt) => { if (tt <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (tt <= pts[i][0]) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + (v1 - v0) * (tt - t0) / (t1 - t0); } return pts[pts.length - 1][1]; }; }
+
   // ---------- the sounds ----------
   const SOUNDS = [
     {
@@ -136,33 +162,59 @@
       },
     },
     {
-      id: "spooky-laugh", name: "Spooky laugh", hint: "Mwa-ha-ha-ha!", dur: 4.8,
+      id: "spooky-laugh", name: "Spooky laugh", hint: "Mwa-ha-ha-ha-ha!", dur: 4.7,
       play(ctx, out, t) {
-        const room = reverb(ctx, 2.8, 2.5), wet = gain(ctx, 0.5), dry = gain(ctx, 0.85), voice = gain(ctx, 1);
-        chain(voice, dry, out); chain(voice, room, wet, out);
-        // vowel "ah": three resonances of the mouth and throat
-        const formants = [[750, 7, 1], [1150, 9, 0.55], [2600, 11, 0.22]];
-        const syllable = (at, len, pitch, breath, first) => {
-          const sg = gain(ctx, 0);
-          for (const [f, q, lvl] of formants) { const bp = filter(ctx, "bandpass", f, q), fg = gain(ctx, lvl * 6); sg.connect(bp); chain(bp, fg, voice); }
-          // the voice: a buzzing tone an octave apart, with a wobble
-          const v1 = osc(ctx, "sawtooth", pitch), v2 = osc(ctx, "sawtooth", pitch / 2), vib = osc(ctx, "sine", 5.5), vibAmt = gain(ctx, pitch * 0.03), v2g = gain(ctx, 0.6);
-          vib.connect(vibAmt); vibAmt.connect(v1.frequency); vibAmt.connect(v2.frequency);
-          v1.frequency.setValueAtTime(pitch * 1.06, at); v1.frequency.exponentialRampToValueAtTime(pitch * (first ? 0.98 : 0.9), at + len);
-          v2.frequency.setValueAtTime(pitch * 0.53, at); v2.frequency.exponentialRampToValueAtTime(pitch * (first ? 0.49 : 0.45), at + len);
-          v1.connect(sg); chain(v2, v2g, sg);
-          const voiceStart = at + (breath ? 0.05 : 0);
-          swell(sg.gain, voiceStart, 0.5, first ? 0.12 : 0.025, len * 0.55, len * 0.4);
-          start([v1, v2, vib], at, at + len + 0.2);
-          if (breath) { // the "h"
-            const n = noise(ctx, 0.12), hg = gain(ctx, 0);
-            for (const [f, q, lvl] of formants) { const bp = filter(ctx, "bandpass", f, q / 2); n.connect(bp); chain(bp, gain(ctx, lvl * 1.4), hg); }
-            hg.connect(voice); hit(hg.gain, at, 0.9, 0.08, 0.01); n.start(at); n.stop(at + 0.12);
+        // A villain's laugh, made like a real voice: puffs of air from the vocal cords
+        // (with the small wobbles real voices have), shaped by the mouth into "ah".
+        const room = reverb(ctx, 2.6, 2.2), wet = gain(ctx, 0.38), dry = gain(ctx, 1);
+        const voice = gain(ctx, 1); chain(voice, dry, out); chain(voice, room, wet, out);
+        // the plan: "Mwa", then quick "ha"s that run together, then a long fading "haaa"
+        const HA = 0.25, first = 0.5, n = 6, lastAt = first + n * HA, end = lastAt + 1.1;
+        const pitch = [[0, 82], [0.16, 112], [0.45, 96]];
+        const has = [];
+        for (let k = 0; k <= n; k++) { const at = first + k * HA; has.push(at); pitch.push([at + 0.02, 132 - k * 5], [at + (k === n ? 0.9 : HA - 0.01), (132 - k * 5) * (k === n ? 0.6 : 0.9)]); }
+        const f0 = curve(pitch);
+        samples(ctx, voice, t, 1, (fs) => {
+          const len = Math.ceil(end * fs), src = new Float32Array(len), air = new Float32Array(len);
+          const jit = drift(25, fs), shim = drift(18, fs);
+          let ph = 0, prev = 0;
+          for (let i = 0; i < len; i++) {
+            const tt = i / fs, vib = tt > lastAt + 0.2 ? Math.sin(2 * Math.PI * 5.2 * tt) * 0.025 : 0;
+            ph += (f0(tt) * (1 + 0.012 * jit() + vib)) / fs; if (ph >= 1) ph -= 1;
+            // one puff of air per vocal-cord cycle (a smooth open, a quick close)
+            const g = ph < 0.42 ? 0.5 * (1 - Math.cos(Math.PI * ph / 0.42)) : ph < 0.6 ? Math.cos(Math.PI * (ph - 0.42) / 0.36) : 0;
+            src[i] = (g - prev) * (1 + 0.08 * shim()); prev = g;
+            air[i] = (R() * 2 - 1) * (0.25 + g);
           }
-        };
-        syllable(t + 0.05, 0.5, 150, false, true); // Mwa
-        const ha = [[0.62, 175], [0.92, 165], [1.22, 155], [1.52, 145], [1.82, 135]];
-        ha.forEach(([dt, f], i) => syllable(t + dt, i === ha.length - 1 ? 1.3 : 0.26, f, true, false));
+          // how loud the voice and the breath are over time
+          const voiced = new Float32Array(len), breath = new Float32Array(len);
+          for (let i = 0; i < len; i++) {
+            const tt = i / fs; let v = 0, h = 0;
+            if (tt < first) v = tt < 0.1 ? 0.35 * tt / 0.1 : tt < 0.16 ? 0.35 + 0.4 * (tt - 0.1) / 0.06 : Math.max(0.12, 0.75 - (tt - 0.16) / 0.35 * 0.63);
+            for (let k = 0; k < has.length; k++) {
+              const d = tt - has[k], last = k === has.length - 1;
+              if (d < -0.005 || d > (last ? 1.1 : HA + 0.01)) continue;
+              h = Math.max(h, d < 0.03 ? (d < 0.004 ? Math.max(0, d) / 0.004 : 1 - (d - 0.004) / 0.026) * 0.9 : 0);
+              const loud = 1 - k * 0.04;
+              // each "ha": a sharp start, held strong, then cut off quickly
+              let e = d < 0.024 ? 0.04 : d < 0.032 ? 0.04 + 0.96 * (d - 0.024) / 0.008 : last ? Math.exp(-(d - 0.032) * 2.2) * (d > 0.95 ? (1.1 - d) / 0.15 : 1)
+                : d < HA - 0.045 ? 1 - 0.15 * (d - 0.032) / (HA - 0.077) : Math.max(0.04, 0.85 * (1 - (d - (HA - 0.045)) / 0.03));
+              v = Math.max(v, e * loud);
+            }
+            voiced[i] = v; breath[i] = h + v * 0.12;
+          }
+          for (let i = 0; i < len; i++) src[i] = src[i] * voiced[i] * 40 + air[i] * breath[i] * 0.22;
+          // the mouth: "m" (lips closed), opening through "w" into "ah"
+          const F1 = curve([[0, 240], [0.1, 280], [0.2, 640], [9, 640]]), F2 = curve([[0, 950], [0.1, 760], [0.24, 1080], [9, 1080]]);
+          const parts = [[F1, 90, 1], [F2, 110, 0.4], [2400, 160, 0.09], [3100, 220, 0.03]].map(([F, bw, lvl]) => {
+            const y = resonate(Float32Array.from(src), fs, F, bw); for (let i = 0; i < len; i++) y[i] *= lvl; return y; });
+          const y = new Float32Array(len);
+          for (let i = 0; i < len; i++) { const tt = i / fs, nasal = tt < 0.1 ? 0.25 : 1; y[i] = (parts[0][i] + parts[1][i] * nasal + parts[2][i] * nasal + parts[3][i] * nasal); }
+          // soften the top end, like a voice heard across a room rather than a buzzer
+          let lp = 0; const k = 1 - Math.exp(-2 * Math.PI * 2800 / fs);
+          for (let i = 0; i < len; i++) { lp += (y[i] - lp) * k; y[i] = lp; }
+          return y;
+        });
       },
     },
     {
@@ -181,21 +233,35 @@
       },
     },
     {
-      id: "car-horn", name: "Old car horn", hint: "A-OO-ga! A-OO-ga!", dur: 2.4,
+      id: "car-horn", name: "Old car horn", hint: "A-OO-ga! A-OO-ga!", dur: 3.4,
       play(ctx, out, t) {
-        const shaper = ctx.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(2.2 * x); } shaper.curve = c;
-        const honk = (at) => {
-          const a = osc(ctx, "sawtooth", 170), b = osc(ctx, "square", 171.5), mix = gain(ctx, 0.5), bp = filter(ctx, "bandpass", 500, 2.2), g = gain(ctx, 0);
-          a.connect(mix); b.connect(mix); chain(mix, shaper, bp, g, out);
-          for (const o of [a, b]) {
-            o.frequency.setValueAtTime(165, at); o.frequency.linearRampToValueAtTime(340, at + 0.36);
-            o.frequency.setValueAtTime(340, at + 0.66); o.frequency.linearRampToValueAtTime(240, at + 0.82);
+        // An old Klaxon: a motor spins a toothed wheel that hammers a metal disc, and a trumpet
+        // shapes the noise. The disc and trumpet ring at fixed notes, so as the motor speeds up
+        // the sound changes from a low "a" growl to a bright "OO", then drops to "ga" as it stops.
+        const L = 1.5, gap = 1.7;
+        samples(ctx, out, t, 0.42, (fs) => {
+          const len = Math.ceil((gap + L + 0.1) * fs), x = new Float32Array(len), jit = drift(30, fs), wear = [1, 0.7, 1.15, 0.85, 1, 0.6, 1.1];
+          for (const at of [0, gap]) {
+            // "a": the motor starts slow; "OO": it winds up and holds; "ga": power off, it winds down
+            const speed = (d) => d < 0.22 ? 85 + 60 * d / 0.22 : d < 0.95 ? 145 + 210 * (1 - Math.exp(-(d - 0.22) / 0.13)) : 355 - 220 * (1 - Math.exp(-(d - 0.95) / 0.22));
+            let ph = 0, i0 = Math.round(at * fs), half = false, tooth = 0, scrape = 0;
+            for (let i = i0; i < i0 + L * fs && i < len; i++) {
+              const d = (i - i0) / fs;
+              ph += speed(d) * (1 + 0.035 * jit()) / fs;
+              const amp = Math.min(1, d / 0.02) * Math.min(1, (L - d) / 0.3) * (0.5 + 0.5 * Math.min(1, d / 0.5));
+              if (ph >= 1) { ph -= 1; half = false; x[i] += amp * wear[tooth++ % wear.length] * (0.8 + 0.4 * R()); scrape = 1; } // a worn tooth hits the disc
+              else if (!half && ph >= 0.5) { half = true; x[i] -= amp * 0.5 * R(); }               // the disc rattles back
+              x[i] += amp * (R() * 2 - 1) * (0.012 + 0.09 * scrape); scrape *= 0.98;                // metal scraping and motor buzz
+            }
           }
-          bp.frequency.setValueAtTime(420, at); bp.frequency.linearRampToValueAtTime(1500, at + 0.36); bp.frequency.setValueAtTime(1500, at + 0.66); bp.frequency.linearRampToValueAtTime(700, at + 0.82);
-          swell(g.gain, at, 0.9, 0.03, 0.76, 0.07);
-          start([a, b], at, at + 0.95);
-        };
-        honk(t); honk(t + 1.15);
+          // the disc and the trumpet: fixed resonances, so the "vowel" changes as the pitch sweeps
+          const parts = [[480, 70, 1], [1150, 120, 0.4], [2300, 200, 0.12], [3600, 300, 0.035]].map(([F, bw, lvl]) => {
+            const y = resonate(Float32Array.from(x), fs, F, bw); for (let i = 0; i < len; i++) y[i] *= lvl; return y; });
+          const y = new Float32Array(len); let peak = 0;
+          for (let i = 0; i < len; i++) { y[i] = parts[0][i] + parts[1][i] + parts[2][i] + parts[3][i]; peak = Math.max(peak, Math.abs(y[i])); }
+          for (let i = 0; i < len; i++) y[i] = Math.tanh(3.2 * y[i] / peak);  // rough, like a tin horn pushed hard
+          return y;
+        });
       },
     },
     {
