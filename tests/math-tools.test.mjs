@@ -69,6 +69,7 @@ test("decimals: three places, real minus signs, no −0.000", () => {
 
 test("usage counts accept Math Tools", () => {
   assert.deepEqual(cleanEvent({ e: "view", p: "math-tools" }), ["view", "math-tools"]);
+  assert.deepEqual(cleanEvent({ e: "view", p: "how-its-built" }), ["view", "how-its-built"]);
   assert.deepEqual(cleanEvent({ e: "mt_use", tool: "unit-circle" }), ["mt_use", "unit-circle"]);
   assert.equal(cleanEvent({ e: "mt_use", tool: "nope" }), null);
 });

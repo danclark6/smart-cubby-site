@@ -11,7 +11,7 @@ import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 export const EVENTS_STORE = "stats-events";
 const TZ = "America/New_York";
 
-const PAGES = new Set(["home", "flashcards", "map-spotter", "name-hat", "toolbox", "sound-effects", "math-tools"]);
+const PAGES = new Set(["home", "flashcards", "map-spotter", "name-hat", "toolbox", "sound-effects", "math-tools", "how-its-built"]);
 const MATH_TOOLS = new Set(["unit-circle", "matrices"]);
 // Must match the ids in public/sound-effects/sounds.js (a test checks this).
 export const SOUNDS = new Set(["thunder", "sonar", "doppler", "spooky-laugh", "slide-whistle", "car-horn", "spring", "rimshot",
@@ -101,7 +101,7 @@ export async function buildReport(eventStore, setStore, days, now = new Date()) 
   const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
   const keys = (await Promise.all(months.map((m) => listKeys(eventStore, `ev/${m}`)))).flat();
 
-  const daily = Object.fromEntries(dates.map((d) => [d, { date: d, home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, "sound-effects": 0, "math-tools": 0, created: 0, rounds: 0, games: 0 }]));
+  const daily = Object.fromEntries(dates.map((d) => [d, { date: d, home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, "sound-effects": 0, "math-tools": 0, "how-its-built": 0, created: 0, rounds: 0, games: 0 }]));
   const views = { home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, "sound-effects": 0, "math-tools": 0 };
   const mathTools = {};
   const sfx = {};

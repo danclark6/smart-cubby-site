@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How Smart Cubby's student tools are being built, one plain-English request at a time, by a parent working with Claude Code.">
+<title>How Smart Cubby is built</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root {
+  --sky: #eef2f7;
+  --panel: #ffffff;
+  --ink: #232a3a;
+  --muted: #5d6679;
+  --line: #d9dfe9;
+  --feather: #9aa3b5;
+  --feather-dark: #6f788c;
+  --feather-light: #c9cfdb;
+  --teal: #1f8a83;
+  --violet: #7651a8;
+  --coral: #e0705a;
+  --brass: #c99a2e;
+  --cap: #1f2534;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgba(35,42,58,.06), 0 10px 28px rgba(35,42,58,.08);
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748;
+    --feather: #8b94a8; --feather-dark: #5f687c; --feather-light: #b9c0ce;
+    --teal: #3cc0b6; --violet: #a98ad6; --coral: #ef8a75; --brass: #e2b54a; --on-accent: #10151f; --cap: #333c52;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748;
+  --feather: #8b94a8; --feather-dark: #5f687c; --feather-light: #b9c0ce;
+  --teal: #3cc0b6; --violet: #a98ad6; --coral: #ef8a75; --brass: #e2b54a; --on-accent: #10151f; --cap: #333c52;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--sky); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; line-height: 1.1; }
+a { color: var(--teal); font-weight: 700; }
+a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 820px; margin: 0 auto; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 34px; }
+.back { align-self: flex-start; text-decoration: none; font-weight: 800; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; padding: 6px 14px; background: var(--panel); box-shadow: 3px 3px 0 var(--feather-light); }
+.eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+header { display: flex; flex-direction: column; gap: 12px; }
+header h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 800; letter-spacing: -.5px; }
+header h1 span { color: var(--violet); }
+.lede { font-size: 19px; margin: 0; max-width: 62ch; }
+.loop { background: var(--panel); border: 2px solid var(--ink); border-radius: 20px; padding: 20px 22px; box-shadow: 6px 6px 0 var(--teal); display: flex; flex-direction: column; gap: 12px; }
+.loop h2 { font-size: 26px; }
+.loop ol { margin: 0; padding-left: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
+@media (max-width: 760px) { .loop ol { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+.loop li { counter-increment: step; background: var(--sky); border-radius: 14px; padding: 10px 12px; font-size: 15px; }
+.loop li::before { content: counter(step); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--violet); color: var(--on-accent); font-weight: 800; font-size: 13px; margin-right: 6px; }
+.loop li b { display: block; font-size: 16px; margin-top: 4px; }
+.timeline { display: flex; flex-direction: column; gap: 0; position: relative; }
+.timeline h2 { font-size: 30px; border-bottom: 3px solid var(--ink); padding-bottom: 8px; margin-bottom: 18px; }
+.step { position: relative; padding: 0 0 30px 34px; }
+.step::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 0; width: 3px; background: var(--feather-light); }
+.step:last-child::before { display: none; }
+.step::after { content: ""; position: absolute; left: 1px; top: 4px; width: 19px; height: 19px; border-radius: 50%; background: var(--brass); border: 3px solid var(--panel); box-shadow: 0 0 0 2px var(--ink); }
+.when { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.step h3 { font-size: 26px; font-weight: 800; margin: 2px 0 10px; }
+.step p { margin: 0 0 10px; }
+blockquote { margin: 0 0 12px; background: var(--panel); border: 2px solid var(--ink); border-radius: 16px; padding: 12px 16px; font-weight: 700; position: relative; box-shadow: 4px 4px 0 var(--feather-light); }
+blockquote::before { content: "The request"; display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral); margin-bottom: 4px; }
+blockquote.fb::before { content: "Feedback"; color: var(--violet); }
+blockquote.ok::before { content: "Decision"; color: var(--teal); }
+.did { margin: 0 0 10px; padding-left: 20px; }
+.did li { margin-bottom: 4px; }
+.tryit { font-size: 15px; }
+.note { background: color-mix(in srgb, var(--brass) 14%, var(--panel)); border-radius: 16px; padding: 14px 18px; }
+.note h2 { font-size: 22px; margin-bottom: 6px; }
+.note ul { margin: 0; padding-left: 20px; }
+.note li { margin-bottom: 6px; }
+.code-link { margin: 0; font-size: 18px; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="/">← Smart Cubby</a>
+
+  <header>
+    <span class="eyebrow">Behind the scenes</span>
+    <h1>How Smart Cubby is <span>being built</span></h1>
+    <p class="lede">Every tool on this site started as a plain-English request from a parent to Claude Code, an AI coding assistant made by Anthropic. The parent doesn't write the code. They describe what students need, try what comes back, and say what to fix. This page shows how the site has grown, one request at a time.</p>
+  </header>
+
+  <section class="loop" aria-labelledby="loopTitle">
+    <h2 id="loopTitle">How each tool gets made</h2>
+    <ol>
+      <li><b>Ask</b>Describe the tool in everyday words.</li>
+      <li><b>Clarify</b>Claude asks a few questions before it builds.</li>
+      <li><b>Build and check</b>Claude writes the code, runs automatic tests, and tries the page in a real browser.</li>
+      <li><b>Try it</b>The parent tests it and says what feels wrong.</li>
+      <li><b>Fix and publish</b>Claude makes the changes, then the update goes live.</li>
+    </ol>
+  </section>
+
+  <section class="timeline" aria-labelledby="tlTitle">
+    <h2 id="tlTitle">The story so far</h2>
+
+    <article class="step">
+      <span class="when">October 2026</span>
+      <h3>A homepage and a pigeon</h3>
+      <blockquote>I want to create a page for students that will have resources for kids. The first one would be the map game you found. I would like a cartoon pigeon with a monocle as the "mascot," with a very simple tag line.</blockquote>
+      <p>The site became Smart Cubby. Claude drew the pigeon in code, so it works in light and dark mode. Later the pigeon got a graduation cap. The tagline became <i>"Where smart pigeons come to learn. Free to play and study, no ads, no sign ups, no tracking."</i> The first tool was <a href="/map-spotter/">Map Spotter</a>, a geography game.</p>
+    </article>
+
+    <article class="step">
+      <span class="when">October 2026</span>
+      <h3>Flashcards you can share</h3>
+      <p>The next request was flashcards that a student or teacher can share by sending a short code, with buttons to mark each card right or wrong. To keep it free of accounts, the person who makes a set gets a private edit code instead of a login.</p>
+      <p>A later request added pasting in a list, so students can bring in cards they typed, exported from another flashcard app, or copied from a PDF.</p>
+      <p class="tryit">Try it: <a href="/flashcards/">Flashcards</a></p>
+    </article>
+
+    <article class="step">
+      <span class="when">November 2026</span>
+      <h3>Opening the code to everyone</h3>
+      <p>Another parent asked whether the code could be shared so others could help. The answer came with two clear limits:</p>
+      <blockquote class="ok">I do not want to have a suggestion box for kids under 13 or for any anonymous users.</blockquote>
+      <blockquote class="ok">Sharing the code is fine, but not Smart Cubby and the Pigeon mascot.</blockquote>
+      <p>The code is now public under a free license, while the name and mascot stay protected. Claude also wrote guides for contributors and for reporting security problems.</p>
+    </article>
+
+    <article class="step">
+      <span class="when">November 2026</span>
+      <h3>A parent pitches in</h3>
+      <p>A parent contributor added a Manhattan neighborhoods map and a landmarks mode to Map Spotter, plus automatic tests that run on every change. Claude reviewed each contribution before it was accepted and pointed out what still needed fixing.</p>
+    </article>
+
+    <article class="step">
+      <span class="when">November 2026</span>
+      <h3>Name Hat</h3>
+      <p>The request: a "secret Santa" style picker for class gift swaps, with no logins and no tracking. Everyone gets a private link that shows only their own match. The names are kept in the part of the link that is never sent to the website, so the site itself never sees who drew whom.</p>
+      <p class="tryit">Try it: <a href="/name-hat/">Name Hat</a></p>
+    </article>
+
+    <article class="step">
+      <span class="when">December 2026</span>
+      <h3>The Toolbox and a kid-safe dictionary</h3>
+      <p>Next came a set of everyday tools: a coin flipper, a metronome, a regular and scientific calculator, and a tuner for instruments. Then came a dictionary filtered for middle schoolers.</p>
+      <p>Getting the filter right took several rounds. The first version removed too much, including innocent words like the sports meaning of "offensive." Claude narrowed the rules word by word and added tests so it stays right.</p>
+      <p class="tryit">Try it: <a href="/toolbox/">Toolbox</a></p>
+    </article>
+
+    <article class="step">
+      <span class="when">December 2026</span>
+      <h3>Sound Effects</h3>
+      <p>A bank of 18 sound effects, such as thunder, sonar and a slide whistle, all made by the browser itself rather than recordings. Students can download any of them. The first versions weren't all good:</p>
+      <blockquote class="fb">Some of those sounds are pretty bad. The old-fashioned car horn is not good. The spooky laugh is bad too.</blockquote>
+      <p>Claude can't hear. It checks sounds with graphs and measurements, so a person's ears are the real test. The fixes came a day later (see below).</p>
+      <p class="tryit">Try it: <a href="/sound-effects/">Sound Effects</a></p>
+    </article>
+
+    <article class="step">
+      <span class="when">December 2026</span>
+      <h3>Math Tools: the unit circle</h3>
+      <p>An interactive unit circle. Students drag a point around and watch the angle, sine and cosine change, with exact values like √3/2 and the sine and cosine waves drawn alongside. Claude asked whether to show degrees or radians.</p>
+      <blockquote class="ok">Both, but degrees as default.</blockquote>
+    </article>
+
+    <article class="step">
+      <span class="when">December 2026</span>
+      <h3>Math Tools: matrices</h3>
+      <blockquote>What would be a good linear algebra tool? I'm thinking along the lines of a matrix transformation tool. Something to make the math visual for students.</blockquote>
+      <p>Students drag two arrows and watch a whole grid and a letter F bend. It shows the determinant as a change in area and draws the eigenvectors, the directions that don't turn. Claude suggested a few extras, and one gave pause:</p>
+      <blockquote class="ok">Combine two matrices, but I don't want to confuse the kids. Hmm. I think it is okay. Go ahead.</blockquote>
+      <p>The compromise was to put "Combine two matrices" in a section that stays closed until a student opens it.</p>
+      <p class="tryit">Try it: <a href="/math-tools/#matrices">Matrices</a></p>
+    </article>
+
+    <article class="step">
+      <span class="when">December 2026</span>
+      <h3>Fixing the car horn and the laugh</h3>
+      <blockquote class="fb">The car horn and spooky laugh are almost unrecognizable. The horn just sounds like a rising tone, twice. The laugh sounds very digitized, and the timing is off: too much silence between laughs, and just very electronic.</blockquote>
+      <p>Claude rebuilt both by imitating how the real things make sound. For the horn, a motor's toothed wheel hammers a metal disc inside a trumpet. For the laugh, puffs of air from the vocal cords are shaped by a mouth. Then came a second round of notes:</p>
+      <blockquote class="fb">The car horn needs a slightly longer "a," a longer "OO," and a much longer "ga." It sounds better, though still a little too clean. For the spooky laugh, each "ha" needs to hit and end a lot sharper and last a bit longer. It could also be deeper.</blockquote>
+      <blockquote class="ok">I'm going to call it good enough!</blockquote>
+    </article>
+  </section>
+
+  <section class="note" aria-labelledby="noteTitle">
+    <h2 id="noteTitle">What this shows</h2>
+    <ul>
+      <li><b>The ideas and the judgment come from people.</b> What to build, what's right for kids, and when something is "good enough" are all human calls.</li>
+      <li><b>Feedback is the real work.</b> Most tools took more than one try. Short, specific notes like "much longer 'ga'" worked best.</li>
+      <li><b>Checking matters.</b> Every change is tested automatically and in a browser before it goes live. Some things, like how a sound feels, still need a person.</li>
+      <li><b>Privacy shaped the design.</b> No ads, no accounts and no suggestion box. Usage is counted anonymously (which tool was used, never who used it).</li>
+    </ul>
+  </section>
+
+  <p class="code-link">Curious how it works? <a href="https://github.com/danclark6/smart-cubby-site">See the code on GitHub</a>, including every change made so far.</p>
+
+  <footer>© Pigeon. Made for students. This page will grow as the site does.</footer>
+</main>
+<script>
+window.scHit = function (d) {
+  try { if (localStorage.getItem("smartcubby.nocount") === "1") return; } catch (e) {}
+  try {
+    var b = JSON.stringify(d);
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([b], { type: "application/json" }))) return;
+    fetch("/api/hit", { method: "POST", body: b, keepalive: true, headers: { "content-type": "application/json" } }).catch(function () {});
+  } catch (e) {}
+};
+scHit({ e: "view", p: "how-its-built" });
+</script>
+</body>
+</html>

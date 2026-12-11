@@ -70,6 +70,7 @@ scripts/build-dictionary.mjs rebuilds toolbox/dict from WordNet, including the w
     sounds.js                the 18 sounds: each is a recipe of tones, noise and filters
     sfx-logic.js             Doppler physics and saving a sound as a .wav file
     name-hat-logic.js        the rules: cleaning the name list, the draw, packing results into links
+  how-its-built/             the story of how the student site is being built with Claude Code (linked from the homepage footer)
   schools/                   hidden sales pages, PDF overview, cabinet photos
     smart-cubby-demo/        faculty portal demo
   _redirects                 old addresses (like /smart-cubby-demo/) now go to /schools/..., and map addresses go to Map Spotter
