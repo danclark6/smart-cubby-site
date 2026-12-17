@@ -11,8 +11,9 @@ import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 export const EVENTS_STORE = "stats-events";
 const TZ = "America/New_York";
 
-const PAGES = new Set(["home", "flashcards", "map-spotter", "name-hat", "toolbox", "sound-effects", "math-tools", "how-its-built"]);
+const PAGES = new Set(["home", "flashcards", "map-spotter", "name-hat", "toolbox", "sound-effects", "math-tools", "chemistry", "how-its-built"]);
 const MATH_TOOLS = new Set(["unit-circle", "matrices"]);
+const CHEM_TOOLS = new Set(["periodic-table", "phase-diagram", "binding-energy"]);
 // Must match the ids in public/sound-effects/sounds.js (a test checks this).
 export const SOUNDS = new Set(["thunder", "sonar", "doppler", "spooky-laugh", "slide-whistle", "car-horn", "spring", "rimshot",
   "sad-trombone", "laser", "bomb", "buzzer", "ding", "drum-roll", "heartbeat", "wind", "bubbles", "clock"]);
@@ -55,6 +56,8 @@ export function cleanEvent(ev) {
       return TOOLS.has(ev.tool) ? ["tb_use", ev.tool] : null;
     case "mt_use": // a Math Tools tool was used (counted once per visit per tool)
       return MATH_TOOLS.has(ev.tool) ? ["mt_use", ev.tool] : null;
+    case "ch_use": // a Chemistry Tools tool was used (counted once per visit per tool)
+      return CHEM_TOOLS.has(ev.tool) ? ["ch_use", ev.tool] : null;
     case "sfx_play": // a sound effect was played
     case "sfx_save": // a sound effect was downloaded
       return SOUNDS.has(ev.sound) ? [ev.e, ev.sound] : null;
@@ -101,9 +104,10 @@ export async function buildReport(eventStore, setStore, days, now = new Date()) 
   const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
   const keys = (await Promise.all(months.map((m) => listKeys(eventStore, `ev/${m}`)))).flat();
 
-  const daily = Object.fromEntries(dates.map((d) => [d, { date: d, home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, "sound-effects": 0, "math-tools": 0, "how-its-built": 0, created: 0, rounds: 0, games: 0 }]));
+  const daily = Object.fromEntries(dates.map((d) => [d, { date: d, home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, "sound-effects": 0, "math-tools": 0, "chemistry": 0, "how-its-built": 0, created: 0, rounds: 0, games: 0 }]));
   const views = { home: 0, flashcards: 0, "map-spotter": 0, "name-hat": 0, toolbox: 0, "sound-effects": 0, "math-tools": 0 };
   const mathTools = {};
+  const chemTools = {};
   const sfx = {};
   const toolbox = { coin: 0, metronome: 0, calculator: 0, tuner: 0, dictionary: 0 };
   const nameHat = { draws: 0, people: 0, reveals: 0 };
@@ -135,6 +139,7 @@ export async function buildReport(eventStore, setStore, days, now = new Date()) 
       case "nh_reveal": nameHat.reveals++; break;
       case "tb_use": if (a in toolbox) toolbox[a]++; break;
       case "mt_use": mathTools[a] = (mathTools[a] || 0) + 1; break;
+      case "ch_use": chemTools[a] = (chemTools[a] || 0) + 1; break;
       case "sfx_play": (sfx[a] ||= { plays: 0, saves: 0 }).plays++; break;
       case "sfx_save": (sfx[a] ||= { plays: 0, saves: 0 }).saves++; break;
     }
@@ -163,6 +168,7 @@ export async function buildReport(eventStore, setStore, days, now = new Date()) 
     toolbox,
     sfx,
     mathTools,
+    chemTools,
     flashcards: { ...fc, storedSets },
     sets: top,
     regions: Object.values(regions)

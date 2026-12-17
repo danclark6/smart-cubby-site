@@ -7,6 +7,7 @@ The code behind [smart-cubby.com](https://smart-cubby.com): free games and study
 - **Name Hat**: draw names for a secret gift swap. Everyone gets a private link that shows only whose name they got.
 - **Toolbox**: a coin flipper, a metronome, a calculator (basic and scientific), a chromatic tuner, and an English dictionary with synonyms.
 - **Math Tools**: a unit circle you can drag around, with the angle, x = cos θ and y = sin θ, exact values like √3/2 at special angles, and sine and cosine waves that trace as you go. Plus **Matrices**: drag where î and ĵ land (or type a 2×2 matrix, or pick an example like a rotation or a mirror) and watch the grid and a letter F bend. It shows the determinant as the change in area and draws the eigenvectors, the directions that don't turn. A closed-by-default section combines two matrices and shows that order matters.
+- **Chemistry Tools**: a periodic table you can color by group or by electronegativity, atom size or ionization energy, with atomic masses, electron shells and configurations; phase diagrams for water, carbon dioxide, nitrogen, oxygen, methane and ammonia that tell you the phase at any temperature and pressure; and the nuclear binding energy curve, with fusion and fission examples. A "Simple / More" switch adds detail for high school.
 - **Sound Effects**: 18 sounds, from thunder and sonar to a slide whistle and a sad trombone, plus a Doppler-effect demo with a speed slider. Any sound can be saved as a .wav file for projects.
 
 ## Want to help?
@@ -66,6 +67,10 @@ scripts/build-dictionary.mjs rebuilds toolbox/dict from WordNet, including the w
   math-tools/                Math Tools page: tabs for the unit circle and matrices
     math-logic.js            angles, radians as fractions of π, exact sine/cosine at special angles
     linalg-logic.js          2×2 matrices: apply, multiply, determinant, eigenvectors, the examples
+  chemistry/                 Chemistry Tools page: tabs for the periodic table, phase diagrams and binding energy
+    elements.js              the 118 elements (from PubChem), one row each
+    chem-logic.js            table layout, electron shells, phase diagram curves, binding energies
+    chem-page.js             the page's script: drawing and interaction for all three tools
   sound-effects/             Sound Effects page
     sounds.js                the 18 sounds: each is a recipe of tones, noise and filters
     sfx-logic.js             Doppler physics and saving a sound as a .wav file
@@ -141,6 +146,14 @@ Each map has its own address, like `smart-cubby.com/map-spotter/europe` (`public
 - Exact values are worked out from the reference angle and the quadrant's signs, and tests check every one against the real sine and cosine.
 - **Matrices:** a matrix is stored as `[a, b, c, d]`; its columns are where î and ĵ land. Play slides from the identity to the matrix. When combining, B·A means "do A first, then B". Eigenvectors and the determinant are always for the final matrix, and tests check them for rotations, shears, mirrors and scalings.
 - **Adding a tool:** add a tab and a section to the page, add its id to `MATH_TOOLS` in `netlify/lib/stats-core.mjs`, and add its name to `mtNames` in `public/stats/index.html`.
+
+## How Chemistry Tools works
+
+- **Element data** comes from PubChem (U.S. National Institutes of Health) through the MIT-licensed `periodic-table-data` package, saved once into `elements.js`. A few masses PubChem rounds short (lithium as 7) are replaced with the IUPAC standard atomic weights textbooks print. Atom size is the van der Waals radius. The heaviest elements have predicted values or none.
+- **Phase diagrams:** each substance has its measured triple point, critical point and one more point on the liquid–gas line (usually the normal boiling point). The liquid–gas line is fit exactly through those three; the solid–gas line uses the Clausius–Clapeyron equation; the melting line is a straight line from an approximate slope (it tilts backwards for water). Tests check that each substance melts, boils or sublimes at its real temperature at 1 atm.
+- **Binding energy:** binding energy per nucleon for about 50 nuclei, from measured atomic masses (Atomic Mass Evaluation 2020). Tests check the peak is at nickel-62/iron-56 and that deuterium–tritium fusion releases 17.6 MeV.
+- **Simple / More:** the switch is remembered in the browser (`localStorage`). "More" adds units like kelvin and kilopascals, electron configurations and the equations behind the curves.
+- **Adding a substance:** add it to `SUBSTANCES` in `chem-logic.js` with its triple, critical and boiling points. **Adding a tool:** add a tab and a section, add its id to `CHEM_TOOLS` in `netlify/lib/stats-core.mjs`, and add its name to `chNames` in `public/stats/index.html`.
 
 ## How Sound Effects works
 

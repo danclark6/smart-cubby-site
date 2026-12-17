@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chemistry Tools · Smart Cubby</title>
+<meta name="description" content="Interactive chemistry tools for students: a periodic table with trends and electron shells, phase diagrams you can explore, and the nuclear binding energy curve. Free, no ads, no sign ups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Same look as Math Tools. Phases and element groups are told apart by labels as well as colors. */
+:root {
+  --sky: #eef2f7;
+  --panel: #ffffff;
+  --ink: #232a3a;
+  --muted: #5d6679;
+  --line: #d9dfe9;
+  --grid: #e8edf4;
+  --feather-light: #c9cfdb;
+  --teal: #1f8a83;
+  --violet: #7651a8;
+  --coral: #d9604a;
+  --on-accent: #ffffff;
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748; --grid: #252d3c; --feather-light: #4a5468;
+    --teal: #3cc0b6; --violet: #a98ad6; --coral: #f07a64; --on-accent: #10151f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #141924; --panel: #1d2432; --ink: #e9edf4; --muted: #a2abbd; --line: #2e3748; --grid: #252d3c; --feather-light: #4a5468;
+  --teal: #3cc0b6; --violet: #a98ad6; --coral: #f07a64; --on-accent: #10151f;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2 { font-family: var(--f-display); margin: 0; line-height: 1.05; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 24px 64px; display: flex; flex-direction: column; gap: 20px; }
+.home-link { color: var(--muted); font-weight: 800; font-size: 14px; text-decoration: none; align-self: flex-start; }
+.home-link:hover { color: var(--ink); }
+.title { display: flex; align-items: center; gap: 14px; }
+.title svg { width: 54px; height: 54px; flex: none; }
+.title h1 { font-size: clamp(38px, 7vw, 56px); font-weight: 800; }
+
+.panel { background: var(--panel); border: 2px solid var(--ink); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 6px 6px 0 var(--feather-light); min-width: 0; }
+.panel h2 { font-size: 28px; font-weight: 800; }
+.hint { margin: 0; color: var(--muted); font-size: 15px; }
+.controls { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; background: var(--sky); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.field { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+.field input[type="number"] { width: 7.5ch; padding: 6px 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--sky); font-family: var(--f-num); }
+.field input[type="number"]:focus { border-color: var(--violet); outline: none; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.check input { width: 18px; height: 18px; accent-color: var(--violet); }
+.btn { border: 2px solid var(--ink); border-radius: 12px; padding: 7px 16px; font-weight: 800; background: var(--panel); box-shadow: 3px 3px 0 var(--ink); }
+.btn[aria-pressed="true"] { background: var(--violet); color: var(--on-accent); }
+.legend { display: flex; gap: 16px; font-size: 14px; font-weight: 800; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
+.soon { color: var(--muted); font-size: 15px; margin: 0; }
+
+
+[hidden] { display: none !important; }
+/* tabs */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { border: 2px solid var(--ink); border-radius: 12px; background: var(--panel); padding: 8px 16px; font-weight: 800; box-shadow: 3px 3px 0 var(--feather-light); }
+.tab[aria-selected="true"] { background: var(--violet); color: var(--on-accent); box-shadow: 3px 3px 0 var(--ink); }
+
+
+.title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.level { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.more { display: none; }
+body.detail .more { display: revert; }
+body.detail .simple-only { display: none; }
+svg text { font-family: var(--f-body); fill: var(--muted); font-size: 12px; font-weight: 700; }
+.small { font-size: 14px; color: var(--muted); margin: 0; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+/* ---------- periodic table ---------- */
+.pt-tools { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.pt-tools input[type="search"] { font: inherit; padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; background: var(--sky); width: 18ch; }
+.pt-tools input[type="search"]:focus { border-color: var(--violet); outline: none; }
+.pt-scroll { overflow-x: auto; padding-bottom: 6px; }
+.pt { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 10px auto auto; gap: 3px; min-width: 760px; }
+.cell { border: 1.5px solid transparent; border-radius: 7px; padding: 3px 2px 4px; display: flex; flex-direction: column; align-items: center; line-height: 1.05;
+  background: var(--fill, var(--sky)); color: var(--txt, var(--ink)); min-width: 0; aspect-ratio: 1 / 1.12; justify-content: center; gap: 1px; font: inherit; cursor: pointer; }
+.cell .z { font-size: 10px; font-weight: 800; opacity: .8; }
+.cell .sym { font-family: var(--f-display); font-size: clamp(15px, 1.9vw, 21px); font-weight: 800; }
+.cell .sub { font-family: var(--f-num); font-size: 9px; opacity: .85; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.cell:hover { border-color: var(--ink); }
+.cell[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.cell.dim { opacity: .25; }
+.cell.nodata { background: repeating-linear-gradient(135deg, var(--sky) 0 4px, var(--line) 4px 6px); color: var(--muted); }
+.cell.gap { background: transparent; border: 1.5px dashed var(--line); cursor: default; font-size: 10px; color: var(--muted); font-weight: 800; aspect-ratio: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; font-weight: 700; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 1px solid var(--line); }
+.legend button { font: inherit; border: 0; background: none; padding: 2px 4px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.legend button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.ramp { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; flex-wrap: wrap; }
+.ramp .bar { width: 180px; height: 14px; border-radius: 4px; border: 1px solid var(--line); }
+.ramp .hatch { width: 16px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--sky) 0 4px, var(--line) 4px 6px); border: 1px solid var(--line); }
+.trend-note { margin: 0; font-size: 15px; }
+.el-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: start; background: var(--sky); border-radius: 16px; padding: 14px 16px; }
+.big-tile { width: 110px; aspect-ratio: 1 / 1.12; border-radius: 12px; border: 2px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--fill, var(--panel)); color: var(--txt, var(--ink)); }
+.big-tile .z { font-weight: 800; font-size: 14px; }
+.big-tile .sym { font-family: var(--f-display); font-size: 46px; font-weight: 800; line-height: 1; }
+.big-tile .m { font-family: var(--f-num); font-size: 13px; }
+.el-info h3 { font-family: var(--f-display); font-size: 28px; margin: 0; line-height: 1.1; }
+.el-info .cat { font-weight: 800; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 15px; }
+.facts dt { font-weight: 800; color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.bohr { width: 170px; height: 170px; }
+.bohr .ring { fill: none; stroke: var(--feather-light); stroke-width: 1.5; }
+.bohr .e { fill: var(--violet); }
+.bohr .e.val { fill: var(--coral); }
+.bohr .nuc { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+.bohr .nucl { fill: var(--ink); font-size: 14px; font-weight: 800; }
+
+/* ---------- phase diagram ---------- */
+.subs { display: flex; flex-wrap: wrap; gap: 6px; }
+.subs button { border: 1.5px solid var(--line); background: var(--sky); border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: 14px; }
+.subs button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.subs button[aria-pressed="true"] .small { color: inherit; opacity: .75; }
+.ph-stage { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ph-box { aspect-ratio: 4 / 3.3; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+#phSvg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+#phSvg:focus { outline: none; }
+#phSvg:focus-visible { outline: 3px solid var(--violet); outline-offset: -3px; }
+#phSvg .r-solid { fill: var(--solid); }
+#phSvg .r-liquid { fill: var(--liquid); }
+#phSvg .r-gas { fill: var(--gas); }
+#phSvg .r-super { fill: url(#superHatch); }
+#phSvg .bound { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+#phSvg .bound.approx { stroke-dasharray: 9 5; }
+#phSvg .dashed { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; fill: none; }
+#phSvg .grid { stroke: var(--grid); stroke-width: 1; }
+#phSvg .atm { stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 6 5; }
+#phSvg .atm-lbl { fill: var(--violet); font-weight: 800; }
+#phSvg .rlbl { fill: var(--ink); font-family: var(--f-display); font-size: 22px; font-weight: 800; opacity: .75; }
+#phSvg .key { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+#phSvg .key-lbl { fill: var(--ink); font-size: 13px; font-weight: 800; }
+#phSvg .probe { fill: var(--violet); stroke: var(--panel); stroke-width: 3; }
+#phSvg .probe-ring { fill: none; stroke: var(--violet); stroke-width: 2; opacity: .4; }
+#phSvg .cross { stroke: var(--violet); stroke-width: 1; opacity: .5; }
+#phSvg .ax { fill: var(--ink); font-size: 13px; font-weight: 800; }
+.ph-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ph-read { background: var(--sky); border-radius: 14px; padding: 12px 14px; border-left: 6px solid var(--violet); }
+.ph-read .phase { font-family: var(--f-display); font-size: 30px; font-weight: 800; line-height: 1.1; }
+.ph-read p { margin: 4px 0 0; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; }
+.chips button:hover { border-color: var(--violet); color: var(--violet); }
+.ph-facts { background: var(--sky); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.ph-facts p { margin: 0; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--line); }
+
+/* ---------- binding energy ---------- */
+.be-stage { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.be-box { aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+#beSvg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+#beSvg:focus { outline: none; }
+#beSvg:focus-visible { outline: 3px solid var(--violet); outline-offset: -3px; }
+#beSvg .grid { stroke: var(--grid); stroke-width: 1; }
+#beSvg .curve { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; opacity: .55; }
+#beSvg .model { fill: none; stroke: var(--teal); stroke-width: 2; stroke-dasharray: 6 5; }
+#beSvg .dot { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+#beSvg .dot.peak { fill: var(--brass); }
+#beSvg .dot.hl { fill: var(--coral); stroke: var(--coral); }
+#beSvg .dot.sel { fill: var(--violet); stroke: var(--panel); stroke-width: 2.5; }
+#beSvg .sel-ring { fill: none; stroke: var(--violet); stroke-width: 2; }
+#beSvg .ax { fill: var(--ink); font-size: 13px; font-weight: 800; }
+#beSvg .tag { fill: var(--ink); font-size: 13px; font-weight: 800; }
+#beSvg .fus { stroke: var(--teal); fill: var(--teal); }
+#beSvg .fis { stroke: var(--coral); fill: var(--coral); }
+#beSvg .arrow { stroke-width: 3; fill: none; stroke-linecap: round; }
+#beSvg .peakband { fill: var(--brass); opacity: .14; }
+.be-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.be-read { background: var(--sky); border-radius: 14px; padding: 12px 14px; border-left: 6px solid var(--violet); }
+.be-read .nm { font-family: var(--f-display); font-size: 26px; font-weight: 800; line-height: 1.1; }
+.be-read p { margin: 4px 0 0; font-size: 15px; }
+.be-ex { background: var(--sky); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.be-ex p { margin: 0; }
+.source { font-size: 13px; color: var(--muted); margin: 0; }
+
+@media (max-width: 860px) {
+  .ph-stage, .be-stage { grid-template-columns: minmax(0, 1fr); }
+  .el-card { grid-template-columns: auto minmax(0, 1fr); }
+  .bohr { grid-column: 1 / -1; justify-self: center; }
+}
+@media (max-width: 520px) {
+  .pt-tools .seg { flex-wrap: wrap; border-radius: 16px; }
+  .ph-box { aspect-ratio: 1 / 1.1; }
+  .be-box { aspect-ratio: 1 / 1; }
+  .panel { padding: 14px; }
+  .el-card { grid-template-columns: minmax(0, 1fr); }
+  .big-tile { width: 96px; }
+}
+:root { --brass: #c99a2e; --solid: #c9dcef; --liquid: #bfe5df; --gas: #fbe3da; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brass: #e0b54e; --solid: #2b4560; --liquid: #1f4b46; --gas: #4d3029; } }
+:root[data-theme="dark"] { --brass: #e0b54e; --solid: #2b4560; --liquid: #1f4b46; --gas: #4d3029; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="home-link" href="/">&larr; Smart Cubby</a>
+  <div class="title-row">
+    <div class="title">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M23 6 H37 M25 6 V22 L10 48 Q8 54 14 54 H46 Q52 54 50 48 L35 22 V6" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M17 38 H43 L49 48 Q51 52 46 52 H14 Q9 52 11 48 Z" fill="var(--teal)" opacity=".85"/>
+        <circle cx="24" cy="45" r="2.5" fill="var(--panel)"/><circle cx="33" cy="42" r="1.8" fill="var(--panel)"/><circle cx="38" cy="47" r="2.2" fill="var(--panel)"/>
+      </svg>
+      <h1>Chemistry Tools</h1>
+    </div>
+    <div class="level"><span>Detail</span>
+      <div class="seg" role="group" aria-label="How much detail">
+        <button type="button" id="lvlSimple" aria-pressed="true">Simple</button>
+        <button type="button" id="lvlMore" aria-pressed="false">More</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Chemistry tools">
+    <button class="tab" role="tab" id="tab-periodic-table" aria-controls="periodic-table" aria-selected="true">Periodic table</button>
+    <button class="tab" role="tab" id="tab-phase-diagram" aria-controls="phase-diagram" aria-selected="false">Phase diagrams</button>
+    <button class="tab" role="tab" id="tab-binding-energy" aria-controls="binding-energy" aria-selected="false">Binding energy</button>
+  </div>
+
+  <!-- ===================== PERIODIC TABLE ===================== -->
+  <section class="panel" id="periodic-table" role="tabpanel" aria-labelledby="ptTitle">
+    <h2 id="ptTitle">Periodic table</h2>
+    <p class="hint">Click any element to learn about it. Use the buttons to color the table by group or by a trend.</p>
+    <div class="pt-tools">
+      <div class="seg" role="group" aria-label="Color the table by">
+        <button type="button" data-mode="groups" aria-pressed="true">Groups</button>
+        <button type="button" data-mode="en" aria-pressed="false">Electronegativity</button>
+        <button type="button" data-mode="radius" aria-pressed="false">Atom size</button>
+        <button type="button" data-mode="ie" aria-pressed="false">Ionization energy</button>
+      </div>
+      <label class="check"><input type="checkbox" id="showMass" checked> Atomic mass</label>
+      <label class="check"><input type="checkbox" id="showShells"> Electrons per shell</label>
+      <input type="search" id="ptFind" placeholder="Find an element" aria-label="Find an element by name, symbol or number" autocomplete="off">
+    </div>
+    <div id="ptLegend"></div>
+    <div class="pt-scroll"><div class="pt" id="ptGrid" role="grid" aria-label="Periodic table"></div></div>
+    <div class="el-card" id="elCard" aria-live="polite"></div>
+    <p class="source">Element data from <a href="https://pubchem.ncbi.nlm.nih.gov/ptable/">PubChem</a> (U.S. National Institutes of Health). Values for the heaviest elements are predictions; some have never been measured.</p>
+  </section>
+
+  <!-- ===================== PHASE DIAGRAMS ===================== -->
+  <section class="panel" id="phase-diagram" role="tabpanel" aria-labelledby="phTitle" hidden>
+    <h2 id="phTitle">Phase diagrams</h2>
+    <p class="hint">A phase diagram is a map: pick a temperature and a pressure, and it tells you whether the substance is a solid, a liquid or a gas. Click or drag anywhere on the map.</p>
+    <div class="subs" id="phSubs" role="group" aria-label="Substance"></div>
+    <div class="ph-stage">
+      <div class="ph-box"><svg id="phSvg" tabindex="0" role="img" aria-label="Phase diagram. Use the arrow keys to move the point."></svg></div>
+      <div class="ph-side">
+        <div class="ph-read" aria-live="polite"><div class="phase" id="phPhase">Liquid</div><p id="phWhere"></p></div>
+        <div><span class="small" style="font-weight:800">JUMP TO</span><div class="chips" id="phChips"></div></div>
+        <div class="ph-facts" id="phFacts"></div>
+      </div>
+    </div>
+    <p class="small"><b>Reading the pressure side:</b> each step up is 10 times more pressure, so the map can show everything from a near vacuum to crushing pressures. <span class="more">The liquid–gas line is fit exactly through the measured triple point, normal boiling point (or another measured point) and critical point; the solid–gas line uses the Clausius–Clapeyron equation. The melting line (dashed) is drawn straight from an approximate slope.</span><span class="simple-only">The dashed melting line is an approximation.</span></p>
+  </section>
+
+  <!-- ===================== BINDING ENERGY ===================== -->
+  <section class="panel" id="binding-energy" role="tabpanel" aria-labelledby="beTitle" hidden>
+    <h2 id="beTitle">Nuclear binding energy</h2>
+    <p class="hint">The center of every atom, its nucleus, is a tight bundle of protons and neutrons (together called <b>nucleons</b>). Binding energy is how much energy it would take to pull a nucleus completely apart. Higher on this chart means each nucleon is held more tightly. Click a dot to see which nucleus it is.</p>
+    <div class="be-stage">
+      <div class="be-box"><svg id="beSvg" tabindex="0" role="img" aria-label="Binding energy per nucleon against mass number. Use the left and right arrow keys to move between nuclei."></svg></div>
+      <div class="be-side">
+        <div class="be-read" aria-live="polite"><div class="nm" id="beName"></div><p id="beText"></p></div>
+        <div class="be-ex">
+          <span class="small" style="font-weight:800">TWO WAYS TO RELEASE ENERGY</span>
+          <div class="chips"><button type="button" id="exFusion">Fusion in the Sun</button><button type="button" id="exFission">Fission in a reactor</button></div>
+          <p id="exText">Both move nuclei <b>up</b> the curve, toward iron. Pick one to see how.</p>
+        </div>
+        <label class="check more"><input type="checkbox" id="showModel"> Compare with the "liquid drop" model</label>
+      </div>
+    </div>
+    <p class="source">Binding energies from measured atomic masses (Atomic Mass Evaluation 2020). One dot per nucleus shown; there are about 250 stable ones.</p>
+  </section>
+</main>
+
+<script>
+/* Anonymous usage counts: what was used, never who. No cookies, no IDs. */
+window.scHit = function (d) {
+  try { if (localStorage.getItem("smartcubby.nocount") === "1") return; } catch (e) {}
+  try {
+    var b = JSON.stringify(d);
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([b], { type: "application/json" }))) return;
+    fetch("/api/hit", { method: "POST", body: b, keepalive: true, headers: { "content-type": "application/json" } }).catch(function () {});
+  } catch (e) {}
+};
+
+scHit({ e: "view", p: "chemistry" });
+</script>
+<script src="/chemistry/elements.js"></script>
+<script src="/chemistry/chem-logic.js"></script>
+<script src="/chemistry/chem-page.js"></script>
+</body>
+</html>
